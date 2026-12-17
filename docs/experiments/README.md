@@ -28,10 +28,10 @@ docker compose up -d --wait
 RESERVATION_STRATEGY=no-lock java -jar build/libs/ticket-rush-0.0.1-SNAPSHOT.jar
 ```
 
-**3. 다른 터미널에서 4회 연속 실행하고, 1회차는 버린다.** 서버는 재시작하지 않는다. 매 회차 `run.sh`가 워밍업과 재고 초기화를 한다. 1회차는 서버를 실제 부하로 데우는 역할이다(decisions/004).
+**3. 다른 터미널에서 3회 연속 실행한다.** 서버는 재시작하지 않는다. 매 회차 `run.sh`가 워밍업과 재고 초기화를 한다.
 
 ```bash
-for i in 1 2 3 4; do PEAK_RPS=8000 MAX_VUS=8000 bash load-test/run.sh NN-no-lock; done
+for i in 1 2 3; do PEAK_RPS=8000 MAX_VUS=8000 bash load-test/run.sh NN-no-lock; done
 ```
 
 - 실험 이름은 `번호-방식`으로 시작한다. 서버 방식과 다르면 실행이 멈춘다.
@@ -47,7 +47,7 @@ for i in 1 2 3 4; do PEAK_RPS=8000 MAX_VUS=8000 bash load-test/run.sh NN-no-lock
 | `verify.txt` | 초과 판매(`oversold`), 재고 불일치(`stock_mismatch`) |
 | `k6time.txt` | k6 CPU 사용: (user + sys) / real = 사용한 코어 수 |
 
-1회차 결과도 지우지 않고 남기되, 실험 문서에 "버림"으로 표시한다. 2~4회차의 중앙값을 README 결과 표에 적는다.
+3회의 중앙값을 README 결과 표에 적는다.
 
 ## 비교 기준 조건
 
@@ -62,7 +62,9 @@ for i in 1 2 3 4; do PEAK_RPS=8000 MAX_VUS=8000 bash load-test/run.sh NN-no-lock
 
 01·02는 PEAK_RPS 500으로 측정했으므로 이후 실험과 직접 비교하지 않는다. 04는 워밍업을 보강하기 전(100 rps, 휴식 없음) 결과다.
 
-성능은 처리량과 p95로 비교한다. 초과 판매는 포화 상태에서 회차마다 2배 넘게 흔들리므로(04), 수치보다 발생 여부와 대략의 규모로 비교한다.
+락 없는 방식의 기준점은 05의 중앙값(처리량 4,433 req/s, p95 1,830ms)이다.
+
+성능은 처리량과 p95로 비교한다. 포화 상태에서는 회차마다 약 10% 흔들리므로(06), 중앙값 차이가 10% 안이면 잡음으로 본다. 초과 판매는 포화 상태에서 회차마다 2배 넘게 흔들리므로(04), 수치보다 발생 여부와 대략의 규모로 비교한다.
 
 ## 조건을 바꿀 때
 
