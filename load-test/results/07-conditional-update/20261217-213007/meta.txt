@@ -1,0 +1,7 @@
+strategy=conditional-update
+commit=369535f
+peak_rps=8000
+stock=1000
+max_vus=8000
+warmup=2000rps x 30s, rest 10s
+started_at=2026-12-17T21:30:07+09:00
