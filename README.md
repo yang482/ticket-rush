@@ -34,6 +34,8 @@ docker compose up -d --wait
 PEAK_RPS=500 bash load-test/run.sh 01-no-lock
 ```
 
+측정 절차(워밍업, 회차, 결과 옮기기)는 [`docs/experiments/README.md`](docs/experiments/README.md)를 따른다.
+
 예매 방식은 서버를 띄울 때 `RESERVATION_STRATEGY=no-lock ./gradlew bootRun`처럼 고른다. 실험 이름은 `번호-방식`으로 시작해야 하며, 서버 방식과 다르면 `run.sh`가 실행을 멈춘다.
 
 `db/init`은 DB 볼륨이 비어 있을 때만 실행된다. 스키마를 바꿨다면 `docker compose down -v`로 DB 데이터를 지우고 다시 띄운다.

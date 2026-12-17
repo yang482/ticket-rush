@@ -1,0 +1,57 @@
+# 측정 절차
+
+같은 조건에서 전후를 비교하기 위한 절차다. 이유는 `docs/decisions/004-measurement-procedure.md`.
+
+## 준비 (한 번)
+
+```bash
+brew install k6               # k6 1.0 이상
+cp .env.example .env          # 처음 한 번
+```
+
+## 방식 하나 측정하기
+
+**1. DB를 깨끗하게 띄운다.** 스키마가 바뀌었으면 `-v`로 볼륨까지 지운다.
+
+```bash
+docker compose down -v
+docker compose up -d --wait
+```
+
+**2. 측정할 커밋에서 jar를 만들고 서버를 띄운다.** 커밋하지 않은 변경이 있으면 결과의 커밋 해시에 `-dirty`가 붙는다.
+
+```bash
+./gradlew bootJar
+RESERVATION_STRATEGY=no-lock java -jar build/libs/ticket-rush-0.0.1-SNAPSHOT.jar
+```
+
+**3. 다른 터미널에서 3회 연속 실행한다.** 서버는 재시작하지 않는다. 매 회차 `run.sh`가 워밍업과 재고 초기화를 한다.
+
+```bash
+for i in 1 2 3; do PEAK_RPS=500 bash load-test/run.sh 01-no-lock; done
+```
+
+- 실험 이름은 `번호-방식`으로 시작한다. 서버 방식과 다르면 실행이 멈춘다.
+- 한 회차는 약 75초다 (워밍업 30초 + 측정 40초 + 초기화).
+- 측정 중에는 IDE 인덱싱, 빌드, 브라우저 영상 등 무거운 작업을 하지 않는다.
+
+**4. 결과를 실험 문서에 옮긴다.** `docs/experiments/_template.md`를 `NN-이름.md`로 복사해서 채운다.
+
+| 결과 파일 (`load-test/results/`) | 옮길 곳 |
+|---|---|
+| `*-meta.txt` | 환경: 방식, 커밋 해시, PEAK_RPS, 워밍업 |
+| `*.json` | 처리량(`http_reqs.rate`), p95·p99(`http_req_duration`), 에러율(`http_req_failed`), `dropped_iterations` |
+| `*-verify.txt` | 초과 판매(`oversold`), 재고 불일치(`stock_mismatch`) |
+
+3회의 중앙값을 README 결과 표에 적는다.
+
+## 조건을 바꿀 때
+
+한 실험에서는 하나만 바꾼다. 아래 값을 바꿨다면 실험 문서의 "바꾼 것"에 적는다.
+
+| 값 | 위치 | 기본값 |
+|---|---|---|
+| 최대 부하 | `PEAK_RPS` | 500 |
+| 워밍업 | `WARMUP_RPS`, `WARMUP_DURATION` | 100, 30s |
+| 커넥션 풀 | `application.yaml`의 `maximum-pool-size` | 10 |
+| 재고 | `db/init/01-schema.sql` | 1000 |
