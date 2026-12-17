@@ -1,0 +1,7 @@
+strategy=kafka
+commit=ee335a3
+peak_rps=8000
+stock=100000
+max_vus=8000
+warmup=2000rps x 30s, rest 10s
+started_at=2026-12-18T00:59:49+09:00
