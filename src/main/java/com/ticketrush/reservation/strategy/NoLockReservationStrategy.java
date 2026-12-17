@@ -39,6 +39,10 @@ public class NoLockReservationStrategy implements ReservationStrategy {
                 .orElseThrow(() -> new NotFoundException("공연", eventId));
 
         if (event.getRemainingQuantity() < 1) {
+            // 이미 성공한 요청이 매진 뒤에 재시도한 경우는 성공으로 본다 (decisions/003)
+            if (reservationRepository.existsByRequestId(requestId)) {
+                return;
+            }
             throw new SoldOutException();
         }
 
