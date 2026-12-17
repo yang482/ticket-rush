@@ -15,8 +15,8 @@ const reserved = new Counter('reserved');
 const soldOut = new Counter('sold_out');
 const unexpected = new Counter('unexpected');
 
-// 매진(409)은 정상 응답이므로 http_req_failed에서 제외한다
-http.setResponseCallback(http.expectedStatuses(201, 409));
+// 접수(202, kafka 방식)와 매진(409)도 정상 응답이므로 http_req_failed에서 제외한다
+http.setResponseCallback(http.expectedStatuses(201, 202, 409));
 
 export const options = {
   summaryTrendStats: ['avg', 'med', 'p(95)', 'p(99)', 'max'],
