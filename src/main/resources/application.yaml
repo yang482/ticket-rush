@@ -15,6 +15,16 @@ spring:
     redis:
       host: localhost
       port: ${REDIS_PORT:16379}
+  kafka: # kafka 방식에서만 쓴다 (decisions/008)
+    bootstrap-servers: localhost:${KAFKA_PORT:19092}
+    producer:
+      acks: all # 브로커가 저장했다고 확인한 뒤 응답한다
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+    consumer:
+      auto-offset-reset: earliest
+      value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.ticketrush.reservation.strategy
 
 reservation:
   strategy: no-lock # 실험할 예매 방식. 환경변수 RESERVATION_STRATEGY로 바꾼다 (decisions/001)
