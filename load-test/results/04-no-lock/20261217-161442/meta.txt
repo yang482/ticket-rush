@@ -1,0 +1,7 @@
+strategy=no-lock
+commit=b595dc5
+peak_rps=8000
+stock=1000
+max_vus=8000
+warmup=100rps x 30s
+started_at=2026-12-17T16:14:42+09:00
