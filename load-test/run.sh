@@ -90,7 +90,15 @@ k6_status=0
 /usr/bin/time -p -o "${out}/k6time.txt" \
   k6 run --summary-export "${out}/summary.json" load-test/reserve.js || k6_status=$?
 # kafka 방식: k6가 끝난 뒤 컨슈머가 남은 저장을 마치기까지 걸린 시간(초). 다른 방식은 0
-echo "drain_seconds=$(wait_saved)" | tee "${out}/drain.txt"
+drain=$(wait_saved)
+{
+  echo "drain_seconds=${drain}"
+  if [[ "$strategy" == "kafka" ]]; then
+    # 초당 저장 수 = 저장한 수 ÷ (k6 실행 시간 + 저장 대기). 판매가 k6 시작과 함께 시작된다고 보고 구한 대략적인 값이다 (13)
+    saved=$(db -qtA -c 'SELECT COUNT(*) FROM reservation' | tr -d '\r')
+    awk -v n="$saved" -v d="$drain" '/^real/ { printf "saves_per_second=%.0f\n", n / ($2 + d) }' "${out}/k6time.txt"
+  fi
+} | tee "${out}/drain.txt"
 db < load-test/verify.sql | tee "${out}/verify.txt"
 echo "결과: ${out}/"
 exit "$k6_status"
