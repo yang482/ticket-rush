@@ -23,6 +23,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.MountableFile;
 
+import com.ticketrush.reservation.strategy.RedisLuaReservationStrategy;
 import com.ticketrush.reservation.strategy.RedisReservationStrategy;
 
 /**
@@ -69,6 +70,7 @@ class ReservationConcurrencyTest {
         jdbcTemplate.execute("TRUNCATE TABLE reservation RESTART IDENTITY");
         jdbcTemplate.update("UPDATE event SET total_quantity = ?, remaining_quantity = ? WHERE id = 1", STOCK, STOCK);
         redis.opsForValue().set(RedisReservationStrategy.stockKey(1L), String.valueOf(STOCK));
+        redis.delete(RedisLuaReservationStrategy.reservedKey(1L));
     }
 
     @Test

@@ -40,6 +40,7 @@ reset() {
   db -v stock="$STOCK" < load-test/reset.sql
   # Redis 방식이 쓰는 재고도 같은 값으로 맞춘다. 다른 방식에서는 쓰이지 않는다
   docker compose exec -T redis redis-cli SET stock:event:1 "$STOCK" > /dev/null
+  docker compose exec -T redis redis-cli DEL reserved:event:1 > /dev/null
 }
 
 # 실험 문서의 "환경" 칸에 옮겨 적을 값
