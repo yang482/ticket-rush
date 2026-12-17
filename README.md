@@ -1,0 +1,50 @@
+# ticket-rush
+
+오픈 순간 요청이 몰리는 선착순 티켓 예매를 단계별로 개선하고, 변화를 측정하는 프로젝트.
+
+Java 25 · Spring Boot 4.2 · JPA · PostgreSQL 18
+
+## 단계별 결과
+
+| 단계 | 처리량 | p95 | 초과 판매 | 기록 |
+|---|---|---|---|---|
+| 1. DB만 사용 | | | | |
+| 2. Redis 재고 선점 | | | | |
+| 3. Kafka 비동기 저장 | | | | |
+| 4. 파티션/컨슈머/배치 튜닝 | | | | |
+| 5. 장애 실험 | | | | |
+
+## 실험에서 배운 것
+
+실험이 끝날 때마다 발견한 문제와 결과를 한 항목씩 추가한다. 상세 기록은 `docs/experiments`에 둔다.
+
+## 실행
+
+JDK 25, Docker, [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/)가 필요하다.
+
+```bash
+cp .env.example .env        # 비밀번호 변경
+docker compose up -d --wait
+./gradlew bootRun           # 8080 포트
+```
+
+다른 터미널에서 부하 테스트를 실행한다.
+
+```bash
+PEAK_RPS=500 bash load-test/run.sh 01-no-lock
+```
+
+`db/init`은 DB 볼륨이 비어 있을 때만 실행된다. 스키마를 바꿨다면 `docker compose down -v`로 DB 데이터를 지우고 다시 띄운다.
+
+## API
+
+`POST /api/reservations`
+
+```json
+{ "eventId": 1, "userId": 123 }
+```
+
+| 응답 | 의미 |
+|---|---|
+| 201 | 예매 성공 |
+| 409 | 매진 |

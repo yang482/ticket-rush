@@ -1,0 +1,44 @@
+import http from 'k6/http';
+import exec from 'k6/execution';
+import { Counter } from 'k6/metrics';
+
+const BASE_URL = __ENV.BASE_URL || 'http://localhost:8080';
+const PEAK_RPS = Number(__ENV.PEAK_RPS || 500);
+
+const reserved = new Counter('reserved');
+const soldOut = new Counter('sold_out');
+const unexpected = new Counter('unexpected');
+
+// 매진(409)은 정상 응답이므로 http_req_failed에서 제외한다
+http.setResponseCallback(http.expectedStatuses(201, 409));
+
+export const options = {
+  summaryTrendStats: ['avg', 'med', 'p(95)', 'p(99)', 'max'],
+  scenarios: {
+    ticket_open: {
+      // 서버가 느려져도 요청을 계속 보내는 open model
+      executor: 'ramping-arrival-rate',
+      startRate: 10,
+      timeUnit: '1s',
+      preAllocatedVUs: 200,
+      maxVUs: 2000,
+      stages: [
+        { target: PEAK_RPS, duration: '5s' }, // 오픈 순간 폭주
+        { target: PEAK_RPS, duration: '30s' },
+        { target: 0, duration: '5s' },
+      ],
+    },
+  },
+};
+
+export default function () {
+  const res = http.post(
+    `${BASE_URL}/api/reservations`,
+    JSON.stringify({ eventId: 1, userId: exec.scenario.iterationInTest + 1 }),
+    { headers: { 'Content-Type': 'application/json' }, timeout: '10s' },
+  );
+
+  if (res.status === 201) reserved.add(1);
+  else if (res.status === 409) soldOut.add(1);
+  else unexpected.add(1);
+}

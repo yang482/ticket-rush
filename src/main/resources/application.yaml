@@ -1,0 +1,13 @@
+spring:
+  config:
+    import: "optional:file:.env[.properties]"
+  datasource:
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    hikari:
+      maximum-pool-size: 10 # 실험 변수. 바꾸면 실험 문서에 기록한다
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate # 스키마는 db/init 에서 관리

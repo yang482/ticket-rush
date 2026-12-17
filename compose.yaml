@@ -1,0 +1,26 @@
+# 1단계: DB만 사용. Redis(2단계)와 Kafka(3단계)는 해당 단계에서 추가한다.
+name: ticket-rush
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: Asia/Seoul
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT}:5432"
+    volumes:
+      # 18부터 이미지의 볼륨 위치가 /var/lib/postgresql 이다 (이전: /var/lib/postgresql/data)
+      - postgres-data:/var/lib/postgresql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # 초기화용 임시 서버는 TCP를 열지 않으므로 127.0.0.1로 확인한다
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres-data:
