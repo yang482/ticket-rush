@@ -2,12 +2,19 @@
 # 방식 확인 -> 워밍업 -> 재고 초기화 -> 부하 -> 정합성 확인
 # 측정 절차는 docs/experiments/README.md
 # 사용법: PEAK_RPS=500 bash load-test/run.sh 01-no-lock
+#   재고를 바꾸려면 STOCK=100000 (기본 1000)
 #   실험 이름은 "번호-서버 방식"으로 시작해야 한다. 뒤에 설명을 붙일 수 있다 (예: 05-no-lock-pool20)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 label="${1:?실험 이름을 넣어주세요. 예: bash load-test/run.sh 01-no-lock}"
 export BASE_URL="${BASE_URL:-http://localhost:8080}"
+# 재고는 매 회차 이 값으로 초기화한다. 이전 실험에서 바꾼 값이 남지 않게 기본값도 항상 적용한다
+STOCK="${STOCK:-1000}"
+if [[ ! "$STOCK" =~ ^[1-9][0-9]*$ ]]; then
+  echo "STOCK은 양의 정수여야 합니다: ${STOCK}" >&2
+  exit 1
+fi
 
 # 실험 이름과 서버에서 켜진 방식이 다르면 다른 방식의 수치가 기록된다 (decisions/001)
 strategy=$(curl -fsS "${BASE_URL}/actuator/info" 2>/dev/null | sed -n 's/.*"strategy":"\([^"]*\)".*/\1/p' || true)
@@ -25,7 +32,11 @@ out="load-test/results/${label}-$(date +%Y%m%d-%H%M%S)"
 
 db() {
   docker compose exec -T postgres sh -c \
-    'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+    'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" "$@"' sh "$@"
+}
+
+reset() {
+  db -v stock="$STOCK" < load-test/reset.sql
 }
 
 # 실험 문서의 "환경" 칸에 옮겨 적을 값
@@ -33,15 +44,16 @@ db() {
   echo "strategy=${strategy}"
   echo "commit=$(git describe --always --dirty)"
   echo "peak_rps=${PEAK_RPS:-500}"
+  echo "stock=${STOCK}"
   echo "warmup=${WARMUP_RPS:-100}rps x ${WARMUP_DURATION:-30s}"
   echo "started_at=$(date -Iseconds)"
 } | tee "${out}-meta.txt"
 
 # 워밍업도 재고를 쓰므로 앞뒤로 초기화한다
-db < load-test/reset.sql
+reset
 echo "워밍업 중..."
 WARMUP=1 k6 run --quiet --summary-mode=disabled load-test/reserve.js
-db < load-test/reset.sql
+reset
 
 # k6가 실패해도 정합성 결과는 남긴다
 k6_status=0

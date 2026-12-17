@@ -54,4 +54,4 @@ for i in 1 2 3; do PEAK_RPS=500 bash load-test/run.sh 01-no-lock; done
 | 최대 부하 | `PEAK_RPS` | 500 |
 | 워밍업 | `WARMUP_RPS`, `WARMUP_DURATION` | 100, 30s |
 | 커넥션 풀 | `application.yaml`의 `maximum-pool-size` | 10 |
-| 재고 | `db/init/01-schema.sql` | 1000 |
+| 재고 | `STOCK` | 1000 |
