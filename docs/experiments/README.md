@@ -28,10 +28,10 @@ docker compose up -d --wait
 RESERVATION_STRATEGY=no-lock java -jar build/libs/ticket-rush-0.0.1-SNAPSHOT.jar
 ```
 
-**3. 다른 터미널에서 3회 연속 실행한다.** 서버는 재시작하지 않는다. 매 회차 `run.sh`가 워밍업과 재고 초기화를 한다.
+**3. 다른 터미널에서 4회 연속 실행하고, 1회차는 버린다.** 서버는 재시작하지 않는다. 매 회차 `run.sh`가 워밍업과 재고 초기화를 한다. 1회차는 서버를 실제 부하로 데우는 역할이다(decisions/004).
 
 ```bash
-for i in 1 2 3; do PEAK_RPS=8000 MAX_VUS=8000 bash load-test/run.sh 04-no-lock; done
+for i in 1 2 3 4; do PEAK_RPS=8000 MAX_VUS=8000 bash load-test/run.sh NN-no-lock; done
 ```
 
 - 실험 이름은 `번호-방식`으로 시작한다. 서버 방식과 다르면 실행이 멈춘다.
@@ -47,7 +47,7 @@ for i in 1 2 3; do PEAK_RPS=8000 MAX_VUS=8000 bash load-test/run.sh 04-no-lock; 
 | `verify.txt` | 초과 판매(`oversold`), 재고 불일치(`stock_mismatch`) |
 | `k6time.txt` | k6 CPU 사용: (user + sys) / real = 사용한 코어 수 |
 
-3회의 중앙값을 README 결과 표에 적는다.
+1회차 결과도 지우지 않고 남기되, 실험 문서에 "버림"으로 표시한다. 2~4회차의 중앙값을 README 결과 표에 적는다.
 
 ## 비교 기준 조건
 
