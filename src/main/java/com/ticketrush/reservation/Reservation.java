@@ -1,6 +1,7 @@
 package com.ticketrush.reservation;
 
 import java.time.Instant;
+import java.util.UUID;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -14,6 +15,8 @@ public class Reservation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private UUID requestId;
+
     private Long eventId;
 
     private Long userId;
@@ -23,7 +26,8 @@ public class Reservation {
     protected Reservation() {
     }
 
-    public Reservation(Long eventId, Long userId) {
+    public Reservation(UUID requestId, Long eventId, Long userId) {
+        this.requestId = requestId;
         this.eventId = eventId;
         this.userId = userId;
         this.createdAt = Instant.now();

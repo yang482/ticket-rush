@@ -29,5 +29,14 @@ public class Event {
         return remainingQuantity;
     }
 
-    // TODO 재고 차감
+    /**
+     * 재고를 1 줄인다. 매진 여부는 호출하는 쪽에서 먼저 확인한다.
+     * 락 없이 호출하면 동시에 같은 재고를 읽은 요청들이 각자 줄인 값을 덮어쓴다 (갱신 유실).
+     */
+    public void decreaseRemainingQuantity() {
+        if (remainingQuantity < 1) {
+            throw new IllegalStateException("남은 재고가 없습니다: eventId=" + id);
+        }
+        remainingQuantity--;
+    }
 }
