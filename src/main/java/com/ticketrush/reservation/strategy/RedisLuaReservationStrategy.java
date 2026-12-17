@@ -3,6 +3,13 @@ package com.ticketrush.reservation.strategy;
 import java.util.List;
 import java.util.UUID;
 
+import static com.ticketrush.reservation.strategy.RedisStockScripts.ALREADY_RESERVED;
+import static com.ticketrush.reservation.strategy.RedisStockScripts.NO_EVENT;
+import static com.ticketrush.reservation.strategy.RedisStockScripts.RELEASE;
+import static com.ticketrush.reservation.strategy.RedisStockScripts.RESERVE;
+import static com.ticketrush.reservation.strategy.RedisStockScripts.RESERVED;
+import static com.ticketrush.reservation.strategy.RedisStockScripts.SOLD_OUT;
+
 import com.ticketrush.common.NotFoundException;
 import com.ticketrush.event.EventRepository;
 import com.ticketrush.reservation.Reservation;
@@ -11,9 +18,7 @@ import com.ticketrush.reservation.ReservationStrategy;
 import com.ticketrush.reservation.SoldOutException;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -25,11 +30,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Component
 @ConditionalOnProperty(name = "reservation.strategy", havingValue = "redis-lua")
 public class RedisLuaReservationStrategy implements ReservationStrategy {
-
-    private static final RedisScript<Long> RESERVE =
-            RedisScript.of(new ClassPathResource("redis/reserve.lua"), Long.class);
-    private static final RedisScript<Long> RELEASE =
-            RedisScript.of(new ClassPathResource("redis/release.lua"), Long.class);
 
     private final StringRedisTemplate redis;
     private final TransactionTemplate transaction;
@@ -50,19 +50,24 @@ public class RedisLuaReservationStrategy implements ReservationStrategy {
 
     @Override
     public void reserve(UUID requestId, Long eventId, Long userId) {
-        List<String> keys = List.of(RedisReservationStrategy.stockKey(eventId), reservedKey(eventId));
+        List<String> keys = RedisStockScripts.keys(eventId);
         String id = requestId.toString();
 
         Long result = redis.execute(RESERVE, keys, id);
         if (result == null) {
             throw new IllegalStateException("Redis 스크립트 결과가 없습니다");
         }
-        switch (result.intValue()) {
-            case 1 -> { }                     // 재고 확보. 아래에서 DB에 저장한다
-            case 2 -> { return; }             // 이미 재고를 확보한 요청의 재시도 (003: 201)
-            case 0 -> throw new SoldOutException();
-            case -1 -> throw new NotFoundException("공연", eventId);
-            default -> throw new IllegalStateException("알 수 없는 Redis 스크립트 결과: " + result);
+        if (result == ALREADY_RESERVED) {
+            return; // 이미 재고를 확보한 요청의 재시도 (003: 201)
+        }
+        if (result == SOLD_OUT) {
+            throw new SoldOutException();
+        }
+        if (result == NO_EVENT) {
+            throw new NotFoundException("공연", eventId);
+        }
+        if (result != RESERVED) {
+            throw new IllegalStateException("알 수 없는 Redis 스크립트 결과: " + result);
         }
 
         try {
