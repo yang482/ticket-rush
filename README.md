@@ -2,7 +2,7 @@
 
 오픈 순간 요청이 몰리는 선착순 티켓 예매를 단계별로 개선하고, 변화를 측정하는 프로젝트.
 
-Java 25 · Spring Boot 4.2 · JPA · PostgreSQL 18
+Java 25 · Spring Boot 4.2 · JPA · PostgreSQL 18 · Redis 8
 
 ## 단계별 결과
 

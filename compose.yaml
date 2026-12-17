@@ -1,4 +1,4 @@
-# 1단계: DB만 사용. Redis(2단계)와 Kafka(3단계)는 해당 단계에서 추가한다.
+# 2단계까지: PostgreSQL, Redis. Kafka(3단계)는 해당 단계에서 추가한다.
 name: ticket-rush
 
 services:
@@ -18,6 +18,16 @@ services:
     healthcheck:
       # 초기화용 임시 서버는 TCP를 열지 않으므로 127.0.0.1로 확인한다
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:8
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-16379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 3s
       retries: 20

@@ -11,6 +11,10 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate # 스키마는 db/init 에서 관리
+  data:
+    redis:
+      host: localhost
+      port: ${REDIS_PORT:16379}
 
 reservation:
   strategy: no-lock # 실험할 예매 방식. 환경변수 RESERVATION_STRATEGY로 바꾼다 (decisions/001)
