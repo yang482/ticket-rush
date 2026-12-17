@@ -1,0 +1,9 @@
+strategy=kafka
+server_info={"reservation":{"strategy":"kafka","kafka":{"partitions":"1","consumers":"1","batch-size":"100"}}}
+commit=556b3c7
+peak_rps=8000
+stock=100000
+backlog=1
+max_vus=8000
+warmup=2000rps x 30s, rest 10s
+started_at=2026-12-18T02:36:47+09:00
