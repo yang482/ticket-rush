@@ -10,7 +10,7 @@ Java 25 · Spring Boot 4.2 · JPA · PostgreSQL 18 · Redis 8
 |---|---|---|---|---|
 | 1. DB만 사용 (락 없음) | 4,433 req/s | 1,830ms | 수천 건 (중앙값 4,367) | [05](docs/experiments/05-no-lock-baseline.md) |
 | 1. DB만 사용 (조건부 UPDATE) | 3,525 req/s | 2,368ms | 0 | [07](docs/experiments/07-conditional-update.md) |
-| 2. Redis 재고 선점 | | | | |
+| 2. Redis 재고 선점 (DECR) | 3,884 req/s | 2,158ms | 0 | [08](docs/experiments/08-redis-decr.md) |
 | 3. Kafka 비동기 저장 | | | | |
 | 4. 파티션/컨슈머/배치 튜닝 | | | | |
 | 5. 장애 실험 | | | | |
