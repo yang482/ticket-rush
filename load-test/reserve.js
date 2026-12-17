@@ -4,6 +4,8 @@ import { Counter } from 'k6/metrics';
 
 const BASE_URL = __ENV.BASE_URL || 'http://localhost:8080';
 const PEAK_RPS = Number(__ENV.PEAK_RPS || 500);
+// 가상 사용자 상한. 부하를 높였을 때 서버보다 k6가 먼저 막히지 않게 올린다
+const MAX_VUS = Number(__ENV.MAX_VUS || 2000);
 // WARMUP=1이면 측정 대신 낮은 고정 부하로 JVM을 데운다 (docs/decisions/004)
 const WARMUP = __ENV.WARMUP === '1';
 const WARMUP_RPS = Number(__ENV.WARMUP_RPS || 100);
@@ -34,8 +36,8 @@ export const options = {
       executor: 'ramping-arrival-rate',
       startRate: 10,
       timeUnit: '1s',
-      preAllocatedVUs: 200,
-      maxVUs: 2000,
+      preAllocatedVUs: Math.min(200, MAX_VUS),
+      maxVUs: MAX_VUS,
       stages: [
         { target: PEAK_RPS, duration: '5s' }, // 오픈 순간 폭주
         { target: PEAK_RPS, duration: '30s' },

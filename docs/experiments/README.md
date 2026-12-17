@@ -45,6 +45,7 @@ for i in 1 2 3; do PEAK_RPS=500 bash load-test/run.sh 01-no-lock; done
 | `*-meta.txt` | 환경: 방식, 커밋 해시, PEAK_RPS, 워밍업 |
 | `*.json` | 처리량(`http_reqs.rate`), p95·p99(`http_req_duration`), 에러율(`http_req_failed`), `dropped_iterations` |
 | `*-verify.txt` | 초과 판매(`oversold`), 재고 불일치(`stock_mismatch`) |
+| `*-k6time.txt` | k6 CPU 사용: (user + sys) / real = 사용한 코어 수 |
 
 3회의 중앙값을 README 결과 표에 적는다.
 
@@ -58,3 +59,4 @@ for i in 1 2 3; do PEAK_RPS=500 bash load-test/run.sh 01-no-lock; done
 | 워밍업 | `WARMUP_RPS`, `WARMUP_DURATION` | 100, 30s |
 | 커넥션 풀 | `application.yaml`의 `maximum-pool-size` | 10 |
 | 재고 | `STOCK` | 1000 |
+| k6 가상 사용자 상한 | `MAX_VUS` | 2000 |

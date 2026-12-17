@@ -45,6 +45,7 @@ reset() {
   echo "commit=$(git describe --always --dirty)"
   echo "peak_rps=${PEAK_RPS:-500}"
   echo "stock=${STOCK}"
+  echo "max_vus=${MAX_VUS:-2000}"
   echo "warmup=${WARMUP_RPS:-100}rps x ${WARMUP_DURATION:-30s}"
   echo "started_at=$(date -Iseconds)"
 } | tee "${out}-meta.txt"
@@ -57,7 +58,9 @@ reset
 
 # k6가 실패해도 정합성 결과는 남긴다
 k6_status=0
-k6 run --summary-export "${out}.json" load-test/reserve.js || k6_status=$?
+# k6가 쓴 CPU 시간도 남긴다. (user + sys) / real 이 코어 수에 가까우면 k6가 한계일 수 있다
+/usr/bin/time -p -o "${out}-k6time.txt" \
+  k6 run --summary-export "${out}.json" load-test/reserve.js || k6_status=$?
 db < load-test/verify.sql | tee "${out}-verify.txt"
 echo "결과: ${out}.json"
 exit "$k6_status"
