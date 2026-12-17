@@ -9,6 +9,7 @@ Java 25 · Spring Boot 4.2 · JPA · PostgreSQL 18
 | 단계 | 처리량 | p95 | 초과 판매 | 기록 |
 |---|---|---|---|---|
 | 1. DB만 사용 (락 없음) | 4,433 req/s | 1,830ms | 수천 건 (중앙값 4,367) | [05](docs/experiments/05-no-lock-baseline.md) |
+| 1. DB만 사용 (조건부 UPDATE) | 3,525 req/s | 2,368ms | 0 | [07](docs/experiments/07-conditional-update.md) |
 | 2. Redis 재고 선점 | | | | |
 | 3. Kafka 비동기 저장 | | | | |
 | 4. 파티션/컨슈머/배치 튜닝 | | | | |
