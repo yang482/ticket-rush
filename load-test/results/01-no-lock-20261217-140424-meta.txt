@@ -1,0 +1,5 @@
+strategy=no-lock
+commit=6d48edd
+peak_rps=500
+warmup=100rps x 30s
+started_at=2026-12-17T14:04:24+09:00

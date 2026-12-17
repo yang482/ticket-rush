@@ -1,0 +1,5 @@
+ total_quantity | remaining_quantity | reserved | oversold | stock_mismatch 
+----------------+--------------------+----------+----------+----------------
+           1000 |                  0 |     1002 |        2 |              2
+(1 row)
+
