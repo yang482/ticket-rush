@@ -3,6 +3,7 @@
 # 측정 절차는 docs/experiments/README.md
 # 사용법: PEAK_RPS=500 bash load-test/run.sh 01-no-lock
 #   재고를 바꾸려면 STOCK=100000 (기본 1000)
+#   kafka 방식에서 BACKLOG=1이면 판매 중 컨슈머를 멈춰 두고, 끝난 뒤 쌓인 메시지를 처리하는 속도를 잰다 (decisions/009)
 #   실험 이름은 "번호-서버 방식"으로 시작해야 한다. 뒤에 설명을 붙일 수 있다 (예: 05-no-lock-pool20)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -26,6 +27,17 @@ if [[ ! "$label" =~ ^[0-9]+-${strategy}(-|$) ]]; then
   echo "실험 이름(${label})과 서버 방식(${strategy})이 다릅니다. 이름을 NN-${strategy} 형태로 바꾸거나 서버 방식을 확인하세요." >&2
   exit 1
 fi
+
+BACKLOG="${BACKLOG:-0}"
+if [[ "$BACKLOG" == "1" && "$strategy" != "kafka" ]]; then
+  echo "BACKLOG=1은 kafka 방식에서만 쓸 수 있습니다 (서버 방식: ${strategy})" >&2
+  exit 1
+fi
+# BACKLOG=1일 때 컨슈머를 멈추거나 켠다. 아니면 아무것도 하지 않는다
+consumers() {
+  [[ "$BACKLOG" == "1" ]] || return 0
+  curl -fsS -X POST "${BASE_URL}/internal/consumers/$1" > /dev/null
+}
 
 # 결과는 실험 이름/실행 시각 폴더에 모은다
 out="load-test/results/${label}/$(date +%Y%m%d-%H%M%S)"
@@ -65,9 +77,12 @@ wait_saved() {
 # 실험 문서의 "환경" 칸에 옮겨 적을 값
 {
   echo "strategy=${strategy}"
+  # kafka 방식의 튜닝 값(파티션, 컨슈머, 배치 크기)까지 서버 설정을 그대로 남긴다
+  echo "server_info=$(curl -fsS "${BASE_URL}/actuator/info")"
   echo "commit=$(git describe --always --dirty)"
   echo "peak_rps=${PEAK_RPS:-500}"
   echo "stock=${STOCK}"
+  echo "backlog=${BACKLOG}"
   echo "max_vus=${MAX_VUS:-2000}"
   echo "warmup=${WARMUP_RPS:-2000}rps x ${WARMUP_DURATION:-30s}, rest ${WARMUP_REST:-10}s"
   echo "started_at=$(date -Iseconds)"
@@ -75,10 +90,13 @@ wait_saved() {
 
 # 워밍업도 재고를 쓰므로 앞뒤로 초기화한다
 reset
+consumers stop
 echo "워밍업 중..."
 WARMUP=1 k6 run --quiet --summary-mode=disabled load-test/reserve.js
 # 워밍업 메시지가 초기화 뒤에 저장되지 않게 다 저장될 때까지 기다린다
+consumers start
 wait_saved > /dev/null
+consumers stop
 reset
 # 워밍업의 여파(대기 요청, GC, DB 쓰기)가 측정에 섞이지 않게 쉰다.
 # Tomcat이 늘린 작업 스레드는 60초 놀면 정리되므로 그보다 짧게 둔다
@@ -90,10 +108,15 @@ k6_status=0
 /usr/bin/time -p -o "${out}/k6time.txt" \
   k6 run --summary-export "${out}/summary.json" load-test/reserve.js || k6_status=$?
 # kafka 방식: k6가 끝난 뒤 컨슈머가 남은 저장을 마치기까지 걸린 시간(초). 다른 방식은 0
+# BACKLOG=1이면 여기서 컨슈머를 켜므로, 쌓인 메시지를 모두 처리하는 시간이 된다
+consumers start
 drain=$(wait_saved)
 {
   echo "drain_seconds=${drain}"
-  if [[ "$strategy" == "kafka" ]]; then
+  if [[ "$BACKLOG" == "1" ]]; then
+    # 초당 저장 수 = 저장한 수 ÷ (마지막 저장 시각 - 첫 저장 시각). 모두 판매 뒤에 저장되므로 컨슈머의 저장 능력이다 (009)
+    db -qtA -c "SELECT 'saves_per_second=' || ROUND(COUNT(*) / NULLIF(EXTRACT(EPOCH FROM MAX(created_at) - MIN(created_at)), 0)) FROM reservation" | tr -d '\r'
+  elif [[ "$strategy" == "kafka" ]]; then
     # 초당 저장 수 = 저장한 수 ÷ (k6 실행 시간 + 저장 대기). 판매가 k6 시작과 함께 시작된다고 보고 구한 대략적인 값이다 (13)
     saved=$(db -qtA -c 'SELECT COUNT(*) FROM reservation' | tr -d '\r')
     awk -v n="$saved" -v d="$drain" '/^real/ { printf "saves_per_second=%.0f\n", n / ($2 + d) }' "${out}/k6time.txt"

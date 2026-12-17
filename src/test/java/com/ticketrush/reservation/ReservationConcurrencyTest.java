@@ -31,10 +31,15 @@ import com.ticketrush.reservation.strategy.RedisReservationStrategy;
  * 재고보다 많은 요청이 동시에 와도 재고만큼만 예매되는지 확인한다 (decisions/005).
  * <p>
  * 기본은 조건부 UPDATE를 검사한다. 다른 방식은 {@code TEST_STRATEGY=redis ./gradlew test --rerun}처럼 바꿔 돌린다.
+ * kafka 방식의 컨슈머 수와 배치 크기는 {@code TEST_KAFKA_CONSUMERS}, {@code TEST_KAFKA_BATCH_SIZE}로 바꾼다.
  * 락 없는 방식은 이 테스트에 실패하는 것이 정상이다.
  */
 @Testcontainers
-@SpringBootTest(properties = "reservation.strategy=${TEST_STRATEGY:conditional-update}")
+@SpringBootTest(properties = {
+        "reservation.strategy=${TEST_STRATEGY:conditional-update}",
+        "reservation.kafka.consumers=${TEST_KAFKA_CONSUMERS:1}",
+        "reservation.kafka.partitions=${TEST_KAFKA_CONSUMERS:1}",
+        "reservation.kafka.batch-size=${TEST_KAFKA_BATCH_SIZE:1}"})
 class ReservationConcurrencyTest {
 
     private static final int STOCK = 10;
