@@ -1,0 +1,7 @@
+strategy=redis-lua
+commit=e61812d
+peak_rps=32000
+stock=1000
+max_vus=32000
+warmup=2000rps x 30s, rest 10s
+started_at=2026-12-17T23:34:20+09:00
