@@ -27,8 +27,9 @@ if [[ ! "$label" =~ ^[0-9]+-${strategy}(-|$) ]]; then
   exit 1
 fi
 
-mkdir -p load-test/results
-out="load-test/results/${label}-$(date +%Y%m%d-%H%M%S)"
+# 결과는 실험 이름/실행 시각 폴더에 모은다
+out="load-test/results/${label}/$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$out"
 
 db() {
   docker compose exec -T postgres sh -c \
@@ -48,7 +49,7 @@ reset() {
   echo "max_vus=${MAX_VUS:-2000}"
   echo "warmup=${WARMUP_RPS:-100}rps x ${WARMUP_DURATION:-30s}"
   echo "started_at=$(date -Iseconds)"
-} | tee "${out}-meta.txt"
+} | tee "${out}/meta.txt"
 
 # 워밍업도 재고를 쓰므로 앞뒤로 초기화한다
 reset
@@ -59,8 +60,8 @@ reset
 # k6가 실패해도 정합성 결과는 남긴다
 k6_status=0
 # k6가 쓴 CPU 시간도 남긴다. (user + sys) / real 이 코어 수에 가까우면 k6가 한계일 수 있다
-/usr/bin/time -p -o "${out}-k6time.txt" \
-  k6 run --summary-export "${out}.json" load-test/reserve.js || k6_status=$?
-db < load-test/verify.sql | tee "${out}-verify.txt"
-echo "결과: ${out}.json"
+/usr/bin/time -p -o "${out}/k6time.txt" \
+  k6 run --summary-export "${out}/summary.json" load-test/reserve.js || k6_status=$?
+db < load-test/verify.sql | tee "${out}/verify.txt"
+echo "결과: ${out}/"
 exit "$k6_status"

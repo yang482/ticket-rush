@@ -40,12 +40,12 @@ for i in 1 2 3; do PEAK_RPS=8000 MAX_VUS=8000 bash load-test/run.sh 04-no-lock; 
 
 **4. 결과를 실험 문서에 옮긴다.** `docs/experiments/_template.md`를 `NN-이름.md`로 복사해서 채운다.
 
-| 결과 파일 (`load-test/results/`) | 옮길 곳 |
+| 결과 파일 (`load-test/results/실험이름/실행시각/`) | 옮길 곳 |
 |---|---|
-| `*-meta.txt` | 환경: 방식, 커밋 해시, PEAK_RPS, 워밍업 |
-| `*.json` | 처리량(`http_reqs.rate`), p95·p99(`http_req_duration`), 에러율(`http_req_failed`), `dropped_iterations` |
-| `*-verify.txt` | 초과 판매(`oversold`), 재고 불일치(`stock_mismatch`) |
-| `*-k6time.txt` | k6 CPU 사용: (user + sys) / real = 사용한 코어 수 |
+| `meta.txt` | 환경: 방식, 커밋 해시, PEAK_RPS, 워밍업 |
+| `summary.json` | 처리량(`http_reqs.rate`), p95·p99(`http_req_duration`), 에러율(`http_req_failed`), `dropped_iterations` |
+| `verify.txt` | 초과 판매(`oversold`), 재고 불일치(`stock_mismatch`) |
+| `k6time.txt` | k6 CPU 사용: (user + sys) / real = 사용한 코어 수 |
 
 3회의 중앙값을 README 결과 표에 적는다.
 
