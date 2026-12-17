@@ -18,7 +18,7 @@ Java 25 · Spring Boot 4.2 · JPA · PostgreSQL 18 · Redis 8
 
 모든 단계는 같은 조건(PEAK_RPS 8000, 재고 1000)에서 3회 측정한 중앙값이다. 조건과 판단 기준은 [측정 절차](docs/experiments/README.md#비교-기준-조건)에 있다. 중앙값 차이가 10% 안이면 잡음으로 본다.
 
-※ 8000 rps에서 서버가 포화되지 않아, 처리량은 서버의 한계가 아니라 k6가 보낸 양이다.
+※ 8000 rps에서 서버가 포화되지 않아, 처리량은 서버의 한계가 아니라 k6가 보낸 양이다. 이 장비에서의 한계는 약 14,000~16,000 req/s다 ([10](docs/experiments/10-redis-lua-limit.md)).
 
 ## 측정 환경
 
