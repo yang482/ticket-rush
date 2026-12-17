@@ -40,11 +40,14 @@ PEAK_RPS=500 bash load-test/run.sh 01-no-lock
 
 `POST /api/reservations`
 
+`requestId`는 클라이언트가 요청마다 만드는 UUID다. 같은 값으로 재시도하면 같은 예매로 처리한다.
+
 ```json
-{ "eventId": 1, "userId": 123 }
+{ "requestId": "3f1c2b4e-8a5d-4c7e-9b1a-2d6e8f0a1b3c", "eventId": 1, "userId": 123 }
 ```
 
 | 응답 | 의미 |
 |---|---|
-| 201 | 예매 성공 |
+| 201 | 예매 성공. 응답 본문은 `{ "requestId": "..." }` |
+| 400 | 필수 값 누락 |
 | 409 | 매진 |

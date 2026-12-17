@@ -1,31 +1,38 @@
 package com.ticketrush.reservation;
 
+import java.util.UUID;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/reservations")
 public class ReservationController {
 
-    private final ReservationService reservationService;
+    private final ReservationStrategy reservationStrategy;
 
-    public ReservationController(ReservationService reservationService) {
-        this.reservationService = reservationService;
+    public ReservationController(ReservationStrategy reservationStrategy) {
+        this.reservationStrategy = reservationStrategy;
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ReservationResponse reserve(@RequestBody ReservationRequest request) {
-        return new ReservationResponse(reservationService.reserve(request.eventId(), request.userId()));
+        if (request.requestId() == null || request.eventId() == null || request.userId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "requestId, eventId, userId는 필수입니다");
+        }
+        reservationStrategy.reserve(request.requestId(), request.eventId(), request.userId());
+        return new ReservationResponse(request.requestId());
     }
 
-    public record ReservationRequest(Long eventId, Long userId) {
+    public record ReservationRequest(UUID requestId, Long eventId, Long userId) {
     }
 
-    public record ReservationResponse(Long reservationId) {
+    public record ReservationResponse(UUID requestId) {
     }
 }
