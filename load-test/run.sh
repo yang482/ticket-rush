@@ -1,10 +1,24 @@
 #!/usr/bin/env bash
-# 재고 초기화 -> 부하 -> 정합성 확인
+# 방식 확인 -> 재고 초기화 -> 부하 -> 정합성 확인
 # 사용법: PEAK_RPS=500 bash load-test/run.sh 01-no-lock
+#   실험 이름은 "번호-서버 방식"으로 시작해야 한다. 뒤에 설명을 붙일 수 있다 (예: 05-no-lock-pool20)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 label="${1:?실험 이름을 넣어주세요. 예: bash load-test/run.sh 01-no-lock}"
+export BASE_URL="${BASE_URL:-http://localhost:8080}"
+
+# 실험 이름과 서버에서 켜진 방식이 다르면 다른 방식의 수치가 기록된다 (decisions/001)
+strategy=$(curl -fsS "${BASE_URL}/actuator/info" 2>/dev/null | sed -n 's/.*"strategy":"\([^"]*\)".*/\1/p' || true)
+if [[ -z "$strategy" ]]; then
+  echo "서버 방식을 확인하지 못했습니다. 서버가 ${BASE_URL} 에서 실행 중인지 확인하세요." >&2
+  exit 1
+fi
+if [[ ! "$label" =~ ^[0-9]+-${strategy}(-|$) ]]; then
+  echo "실험 이름(${label})과 서버 방식(${strategy})이 다릅니다. 이름을 NN-${strategy} 형태로 바꾸거나 서버 방식을 확인하세요." >&2
+  exit 1
+fi
+
 mkdir -p load-test/results
 out="load-test/results/${label}-$(date +%Y%m%d-%H%M%S)"
 
@@ -12,6 +26,14 @@ db() {
   docker compose exec -T postgres sh -c \
     'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 }
+
+# 실험 문서의 "환경" 칸에 옮겨 적을 값
+{
+  echo "strategy=${strategy}"
+  echo "commit=$(git describe --always --dirty)"
+  echo "peak_rps=${PEAK_RPS:-500}"
+  echo "started_at=$(date -Iseconds)"
+} | tee "${out}-meta.txt"
 
 db < load-test/reset.sql
 # k6가 실패해도 정합성 결과는 남긴다

@@ -14,3 +14,16 @@ spring:
 
 reservation:
   strategy: no-lock # 실험할 예매 방식. 환경변수 RESERVATION_STRATEGY로 바꾼다 (decisions/001)
+
+# run.sh가 실행 전에 GET /actuator/info 로 현재 방식을 확인한다
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+  info:
+    env:
+      enabled: true
+info:
+  reservation:
+    strategy: ${reservation.strategy}

@@ -34,7 +34,11 @@ export const options = {
 export default function () {
   const res = http.post(
     `${BASE_URL}/api/reservations`,
-    JSON.stringify({ eventId: 1, userId: exec.scenario.iterationInTest + 1 }),
+    JSON.stringify({
+      requestId: crypto.randomUUID(), // 요청마다 새 ID라 측정 중에는 중복 요청이 없다
+      eventId: 1,
+      userId: exec.scenario.iterationInTest + 1,
+    }),
     { headers: { 'Content-Type': 'application/json' }, timeout: '10s' },
   );
 
