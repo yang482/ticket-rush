@@ -35,7 +35,7 @@ for i in 1 2 3; do PEAK_RPS=8000 MAX_VUS=8000 bash load-test/run.sh 04-no-lock; 
 ```
 
 - 실험 이름은 `번호-방식`으로 시작한다. 서버 방식과 다르면 실행이 멈춘다.
-- 한 회차는 약 75초다 (워밍업 30초 + 측정 40초 + 초기화).
+- 한 회차는 약 85초다 (워밍업 30초 + 휴식 10초 + 측정 40초 + 초기화).
 - 측정 중에는 IDE 인덱싱, 빌드, 브라우저 영상 등 무거운 작업을 하지 않는다.
 
 **4. 결과를 실험 문서에 옮긴다.** `docs/experiments/_template.md`를 `NN-이름.md`로 복사해서 채운다.
@@ -60,7 +60,9 @@ for i in 1 2 3; do PEAK_RPS=8000 MAX_VUS=8000 bash load-test/run.sh 04-no-lock; 
 | `STOCK` | 1000 |
 | 그 밖의 값 | 아래 표의 기본값 |
 
-01·02는 PEAK_RPS 500으로 측정했으므로 이후 실험과 직접 비교하지 않는다.
+01·02는 PEAK_RPS 500으로 측정했으므로 이후 실험과 직접 비교하지 않는다. 04는 워밍업을 보강하기 전(100 rps, 휴식 없음) 결과다.
+
+성능은 처리량과 p95로 비교한다. 초과 판매는 포화 상태에서 회차마다 2배 넘게 흔들리므로(04), 수치보다 발생 여부와 대략의 규모로 비교한다.
 
 ## 조건을 바꿀 때
 
@@ -69,7 +71,7 @@ for i in 1 2 3; do PEAK_RPS=8000 MAX_VUS=8000 bash load-test/run.sh 04-no-lock; 
 | 값 | 위치 | 기본값 |
 |---|---|---|
 | 최대 부하 | `PEAK_RPS` | 500 |
-| 워밍업 | `WARMUP_RPS`, `WARMUP_DURATION` | 100, 30s |
+| 워밍업 | `WARMUP_RPS`, `WARMUP_DURATION`, `WARMUP_REST`(초) | 2000, 30s, 10 |
 | 커넥션 풀 | `application.yaml`의 `maximum-pool-size` | 10 |
 | 재고 | `STOCK` | 1000 |
 | k6 가상 사용자 상한 | `MAX_VUS` | 2000 |

@@ -6,9 +6,9 @@ const BASE_URL = __ENV.BASE_URL || 'http://localhost:8080';
 const PEAK_RPS = Number(__ENV.PEAK_RPS || 500);
 // 가상 사용자 상한. 부하를 높였을 때 서버보다 k6가 먼저 막히지 않게 올린다
 const MAX_VUS = Number(__ENV.MAX_VUS || 2000);
-// WARMUP=1이면 측정 대신 낮은 고정 부하로 JVM을 데운다 (docs/decisions/004)
+// WARMUP=1이면 측정 대신 고정 부하로 JVM을 데운다 (docs/decisions/004)
 const WARMUP = __ENV.WARMUP === '1';
-const WARMUP_RPS = Number(__ENV.WARMUP_RPS || 100);
+const WARMUP_RPS = Number(__ENV.WARMUP_RPS || 2000);
 const WARMUP_DURATION = __ENV.WARMUP_DURATION || '30s';
 
 const reserved = new Counter('reserved');

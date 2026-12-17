@@ -47,7 +47,7 @@ reset() {
   echo "peak_rps=${PEAK_RPS:-500}"
   echo "stock=${STOCK}"
   echo "max_vus=${MAX_VUS:-2000}"
-  echo "warmup=${WARMUP_RPS:-100}rps x ${WARMUP_DURATION:-30s}"
+  echo "warmup=${WARMUP_RPS:-2000}rps x ${WARMUP_DURATION:-30s}, rest ${WARMUP_REST:-10}s"
   echo "started_at=$(date -Iseconds)"
 } | tee "${out}/meta.txt"
 
@@ -56,6 +56,9 @@ reset
 echo "워밍업 중..."
 WARMUP=1 k6 run --quiet --summary-mode=disabled load-test/reserve.js
 reset
+# 워밍업의 여파(대기 요청, GC, DB 쓰기)가 측정에 섞이지 않게 쉰다.
+# Tomcat이 늘린 작업 스레드는 60초 놀면 정리되므로 그보다 짧게 둔다
+sleep "${WARMUP_REST:-10}"
 
 # k6가 실패해도 정합성 결과는 남긴다
 k6_status=0
