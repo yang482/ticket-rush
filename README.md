@@ -14,6 +14,17 @@ Java 25 · Spring Boot 4.2 · JPA · PostgreSQL 18
 | 4. 파티션/컨슈머/배치 튜닝 | | | | |
 | 5. 장애 실험 | | | | |
 
+## 측정 환경
+
+모든 수치는 아래 한 대의 PC에서 서버, DB, k6를 함께 실행해 측정했다. 절대 수치보다 같은 조건에서의 전후 차이를 본다.
+
+| 항목 | 값 |
+|---|---|
+| PC | MacBook Pro 14 (Apple M2 Pro, 10코어: 성능 6 + 효율 4, 메모리 16GB) |
+| OS | macOS 27.2 |
+| JDK | OpenJDK 25.0.5 |
+| Docker | Docker Desktop 29.10 (VM: CPU 10, 메모리 약 4GB) |
+
 ## 실험에서 배운 것
 
 실험이 끝날 때마다 발견한 문제와 결과를 한 항목씩 추가한다. 상세 기록은 `docs/experiments`에 둔다.

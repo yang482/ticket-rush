@@ -5,7 +5,7 @@
 ## 준비 (한 번)
 
 ```bash
-brew install k6               # k6 1.0 이상
+brew install k6               # macOS 기준. 다른 OS는 https://grafana.com/docs/k6/latest/set-up/install-k6/ (1.0 이상)
 cp .env.example .env          # 처음 한 번
 ```
 
