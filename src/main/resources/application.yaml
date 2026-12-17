@@ -28,6 +28,10 @@ spring:
 
 reservation:
   strategy: no-lock # 실험할 예매 방식. 환경변수 RESERVATION_STRATEGY로 바꾼다 (decisions/001)
+  kafka: # kafka 방식의 튜닝 값 (decisions/009). 실험 변수이므로 바꾸면 실험 문서에 기록한다
+    partitions: 1 # 토픽 파티션 수. 환경변수 RESERVATION_KAFKA_PARTITIONS
+    consumers: 1 # 컨슈머 스레드 수. 파티션 수보다 많으면 남는 스레드는 놀게 된다. 환경변수 RESERVATION_KAFKA_CONSUMERS
+    batch-size: 1 # 1이면 한 건씩, 2 이상이면 그만큼 모아 저장한다. 환경변수 RESERVATION_KAFKA_BATCHSIZE
 
 # run.sh가 실행 전에 GET /actuator/info 로 현재 방식을 확인한다
 management:
@@ -41,3 +45,7 @@ management:
 info:
   reservation:
     strategy: ${reservation.strategy}
+    kafka:
+      partitions: ${reservation.kafka.partitions}
+      consumers: ${reservation.kafka.consumers}
+      batch-size: ${reservation.kafka.batch-size}

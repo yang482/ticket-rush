@@ -5,7 +5,7 @@ import com.ticketrush.reservation.DuplicateRequest;
 import com.ticketrush.reservation.Reservation;
 import com.ticketrush.reservation.ReservationRepository;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
@@ -13,11 +13,12 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * kafka 방식의 컨슈머. 메시지마다 DB 재고를 조건부로 차감하고 예매를 저장한다 (decisions/008).
+ * 배치 크기가 1일 때 쓴다. 2 이상이면 {@link BatchReservationSaver}를 쓴다 (decisions/009).
  * <p>
  * 실패하면 {@link KafkaReservationConfig}의 설정대로 재시도한 뒤 DLT로 옮긴다.
  */
 @Component
-@ConditionalOnProperty(name = "reservation.strategy", havingValue = "kafka")
+@ConditionalOnExpression("'${reservation.strategy}' == 'kafka' and ${reservation.kafka.batch-size} == 1")
 public class ReservationSaver {
 
     private final TransactionTemplate transaction;
@@ -31,7 +32,8 @@ public class ReservationSaver {
         this.reservationRepository = reservationRepository;
     }
 
-    @KafkaListener(topics = KafkaReservationStrategy.TOPIC, groupId = "reservation-saver")
+    @KafkaListener(topics = KafkaReservationStrategy.TOPIC, groupId = "reservation-saver",
+            concurrency = "${reservation.kafka.consumers}")
     public void save(ReservationMessage message) {
         try {
             transaction.executeWithoutResult(status -> {
