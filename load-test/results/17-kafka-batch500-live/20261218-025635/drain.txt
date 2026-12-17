@@ -1,0 +1,2 @@
+drain_seconds=1
+saves_per_second=2422
