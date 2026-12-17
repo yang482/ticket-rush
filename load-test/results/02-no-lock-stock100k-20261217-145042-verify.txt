@@ -1,0 +1,5 @@
+ total_quantity | remaining_quantity | reserved | oversold | stock_mismatch 
+----------------+--------------------+----------+----------+----------------
+         100000 |              82650 |    17524 |        0 |            174
+(1 row)
+

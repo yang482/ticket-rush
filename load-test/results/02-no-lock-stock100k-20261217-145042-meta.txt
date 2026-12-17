@@ -1,0 +1,6 @@
+strategy=no-lock
+commit=c52c92b
+peak_rps=500
+stock=100000
+warmup=100rps x 30s
+started_at=2026-12-17T14:50:42+09:00

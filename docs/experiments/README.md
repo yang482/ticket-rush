@@ -7,7 +7,10 @@
 ```bash
 brew install k6               # macOS 기준. 다른 OS는 https://grafana.com/docs/k6/latest/set-up/install-k6/ (1.0 이상)
 cp .env.example .env          # 처음 한 번
+java -version                 # 25인지 확인
 ```
+
+`java -jar`는 PATH의 `java`를 쓴다. 빌드는 Gradle이 JDK 25로 하므로, 실행하는 `java`가 25보다 낮으면 `UnsupportedClassVersionError`로 서버가 뜨지 않는다. 스크립트를 `bash`로 실행할 때는 셸 설정(`.zshrc` 등)을 읽지 않아 다른 Java가 잡힐 수 있다.
 
 ## 방식 하나 측정하기
 
