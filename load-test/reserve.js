@@ -4,6 +4,10 @@ import { Counter } from 'k6/metrics';
 
 const BASE_URL = __ENV.BASE_URL || 'http://localhost:8080';
 const PEAK_RPS = Number(__ENV.PEAK_RPS || 500);
+// WARMUP=1이면 측정 대신 낮은 고정 부하로 JVM을 데운다 (docs/decisions/004)
+const WARMUP = __ENV.WARMUP === '1';
+const WARMUP_RPS = Number(__ENV.WARMUP_RPS || 100);
+const WARMUP_DURATION = __ENV.WARMUP_DURATION || '30s';
 
 const reserved = new Counter('reserved');
 const soldOut = new Counter('sold_out');
@@ -14,7 +18,17 @@ http.setResponseCallback(http.expectedStatuses(201, 409));
 
 export const options = {
   summaryTrendStats: ['avg', 'med', 'p(95)', 'p(99)', 'max'],
-  scenarios: {
+  scenarios: WARMUP ? {
+    warmup: {
+      // 재고 1000을 넘는 요청을 보내 성공과 매진 경로를 모두 데운다
+      executor: 'constant-arrival-rate',
+      rate: WARMUP_RPS,
+      timeUnit: '1s',
+      duration: WARMUP_DURATION,
+      preAllocatedVUs: 50,
+      maxVUs: 500,
+    },
+  } : {
     ticket_open: {
       // 서버가 느려져도 요청을 계속 보내는 open model
       executor: 'ramping-arrival-rate',

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# 방식 확인 -> 재고 초기화 -> 부하 -> 정합성 확인
+# 방식 확인 -> 워밍업 -> 재고 초기화 -> 부하 -> 정합성 확인
+# 측정 절차는 docs/experiments/README.md
 # 사용법: PEAK_RPS=500 bash load-test/run.sh 01-no-lock
 #   실험 이름은 "번호-서버 방식"으로 시작해야 한다. 뒤에 설명을 붙일 수 있다 (예: 05-no-lock-pool20)
 set -euo pipefail
@@ -32,10 +33,16 @@ db() {
   echo "strategy=${strategy}"
   echo "commit=$(git describe --always --dirty)"
   echo "peak_rps=${PEAK_RPS:-500}"
+  echo "warmup=${WARMUP_RPS:-100}rps x ${WARMUP_DURATION:-30s}"
   echo "started_at=$(date -Iseconds)"
 } | tee "${out}-meta.txt"
 
+# 워밍업도 재고를 쓰므로 앞뒤로 초기화한다
 db < load-test/reset.sql
+echo "워밍업 중..."
+WARMUP=1 k6 run --quiet --summary-mode=disabled load-test/reserve.js
+db < load-test/reset.sql
+
 # k6가 실패해도 정합성 결과는 남긴다
 k6_status=0
 k6 run --summary-export "${out}.json" load-test/reserve.js || k6_status=$?
