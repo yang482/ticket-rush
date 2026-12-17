@@ -41,3 +41,6 @@
   - 현재로서는 minor한 확인으로 판단하여 수행하지 않는다.
 - [X] README 결과 표의 1단계를 "락 없음"과 "조건부 UPDATE" 두 행으로 나눈다.
 - [X] JUnit 동시성 테스트를 만든다 (decisions/005에서 정한 보완책). 락 없는 방식은 실패하고 조건부 UPDATE는 통과하는지 확인한다.
+  - `ReservationConcurrencyTest`: 재고 10에 100개 스레드가 동시에 예매한다. Testcontainers로 Postgres 18을 띄운다.
+  - 조건부 UPDATE: 4회 실행 모두 통과 (성공 10, 매진 90, 남은 재고 0).
+  - 락 없음(`TEST_STRATEGY=no-lock`): 1회 실행해 실패 확인. 재고 10에 **90건 성공**. 락 없는 방식은 테스트 스위트에 넣지 않는다(재현이 매번 보장되지 않음).
