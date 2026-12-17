@@ -13,18 +13,22 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.MountableFile;
 
+import com.ticketrush.reservation.strategy.RedisReservationStrategy;
+
 /**
  * 재고보다 많은 요청이 동시에 와도 재고만큼만 예매되는지 확인한다 (decisions/005).
  * <p>
- * 기본은 조건부 UPDATE를 검사한다. 다른 방식은 {@code TEST_STRATEGY=no-lock ./gradlew test --rerun}처럼 바꿔 돌린다.
+ * 기본은 조건부 UPDATE를 검사한다. 다른 방식은 {@code TEST_STRATEGY=redis ./gradlew test --rerun}처럼 바꿔 돌린다.
  * 락 없는 방식은 이 테스트에 실패하는 것이 정상이다.
  */
 @Testcontainers
@@ -39,11 +43,16 @@ class ReservationConcurrencyTest {
             .withCopyFileToContainer(MountableFile.forHostPath("db/init/01-schema.sql"),
                     "/docker-entrypoint-initdb.d/01-schema.sql");
 
+    @Container
+    static GenericContainer<?> redisContainer = new GenericContainer<>("redis:8").withExposedPorts(6379);
+
     @DynamicPropertySource
     static void datasource(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
+        registry.add("spring.data.redis.host", redisContainer::getHost);
+        registry.add("spring.data.redis.port", () -> redisContainer.getMappedPort(6379));
     }
 
     @Autowired
@@ -52,10 +61,14 @@ class ReservationConcurrencyTest {
     @Autowired
     JdbcTemplate jdbcTemplate;
 
+    @Autowired
+    StringRedisTemplate redis;
+
     @BeforeEach
     void resetStock() {
         jdbcTemplate.execute("TRUNCATE TABLE reservation RESTART IDENTITY");
         jdbcTemplate.update("UPDATE event SET total_quantity = ?, remaining_quantity = ? WHERE id = 1", STOCK, STOCK);
+        redis.opsForValue().set(RedisReservationStrategy.stockKey(1L), String.valueOf(STOCK));
     }
 
     @Test
