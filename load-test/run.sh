@@ -43,6 +43,25 @@ reset() {
   docker compose exec -T redis redis-cli DEL reserved:event:1 > /dev/null
 }
 
+# kafka 방식은 응답 뒤에 컨슈머가 저장한다 (decisions/008).
+# 접수된 수(Redis의 requestId 집합 크기)만큼 DB에 저장될 때까지 기다린다. 걸린 시간을 반환한다
+wait_saved() {
+  [[ "$strategy" == "kafka" ]] || { echo 0; return; }
+  local start accepted saved
+  start=$(date +%s)
+  accepted=$(docker compose exec -T redis redis-cli SCARD reserved:event:1 | tr -d '\r')
+  while :; do
+    saved=$(db -qtA -c 'SELECT COUNT(*) FROM reservation' | tr -d '\r')
+    (( saved >= accepted )) && break
+    if (( $(date +%s) - start >= ${DRAIN_TIMEOUT:-300} )); then
+      echo "저장 대기 시간 초과: 접수 ${accepted}, 저장 ${saved}" >&2
+      break
+    fi
+    sleep 0.5
+  done
+  echo $(( $(date +%s) - start ))
+}
+
 # 실험 문서의 "환경" 칸에 옮겨 적을 값
 {
   echo "strategy=${strategy}"
@@ -58,6 +77,8 @@ reset() {
 reset
 echo "워밍업 중..."
 WARMUP=1 k6 run --quiet --summary-mode=disabled load-test/reserve.js
+# 워밍업 메시지가 초기화 뒤에 저장되지 않게 다 저장될 때까지 기다린다
+wait_saved > /dev/null
 reset
 # 워밍업의 여파(대기 요청, GC, DB 쓰기)가 측정에 섞이지 않게 쉰다.
 # Tomcat이 늘린 작업 스레드는 60초 놀면 정리되므로 그보다 짧게 둔다
@@ -68,6 +89,8 @@ k6_status=0
 # k6가 쓴 CPU 시간도 남긴다. (user + sys) / real 이 코어 수에 가까우면 k6가 한계일 수 있다
 /usr/bin/time -p -o "${out}/k6time.txt" \
   k6 run --summary-export "${out}/summary.json" load-test/reserve.js || k6_status=$?
+# kafka 방식: k6가 끝난 뒤 컨슈머가 남은 저장을 마치기까지 걸린 시간(초). 다른 방식은 0
+echo "drain_seconds=$(wait_saved)" | tee "${out}/drain.txt"
 db < load-test/verify.sql | tee "${out}/verify.txt"
 echo "결과: ${out}/"
 exit "$k6_status"

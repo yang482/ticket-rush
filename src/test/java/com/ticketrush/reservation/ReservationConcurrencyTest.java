@@ -20,6 +20,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.kafka.KafkaContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.MountableFile;
 
@@ -47,6 +48,9 @@ class ReservationConcurrencyTest {
     @Container
     static GenericContainer<?> redisContainer = new GenericContainer<>("redis:8").withExposedPorts(6379);
 
+    @Container
+    static KafkaContainer kafkaContainer = new KafkaContainer("apache/kafka:4.4.0");
+
     @DynamicPropertySource
     static void datasource(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
@@ -54,6 +58,7 @@ class ReservationConcurrencyTest {
         registry.add("spring.datasource.password", postgres::getPassword);
         registry.add("spring.data.redis.host", redisContainer::getHost);
         registry.add("spring.data.redis.port", () -> redisContainer.getMappedPort(6379));
+        registry.add("spring.kafka.bootstrap-servers", kafkaContainer::getBootstrapServers);
     }
 
     @Autowired
@@ -98,8 +103,14 @@ class ReservationConcurrencyTest {
             assertThat(executor.awaitTermination(30, TimeUnit.SECONDS)).isTrue();
         }
 
-        Integer remaining = jdbcTemplate.queryForObject("SELECT remaining_quantity FROM event WHERE id = 1", Integer.class);
+        // kafka 방식은 응답 뒤에 컨슈머가 저장하므로 저장이 끝날 때까지 기다린다 (decisions/008)
         Integer reserved = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM reservation", Integer.class);
+        long deadline = System.currentTimeMillis() + 30_000;
+        while (reserved < succeeded.get() && System.currentTimeMillis() < deadline) {
+            Thread.sleep(200);
+            reserved = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM reservation", Integer.class);
+        }
+        Integer remaining = jdbcTemplate.queryForObject("SELECT remaining_quantity FROM event WHERE id = 1", Integer.class);
 
         assertThat(succeeded.get()).as("성공 응답 수").isEqualTo(STOCK);
         assertThat(soldOut.get()).as("매진 응답 수").isEqualTo(REQUESTS - STOCK);

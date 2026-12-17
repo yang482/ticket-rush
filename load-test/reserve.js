@@ -58,7 +58,8 @@ export default function () {
     { headers: { 'Content-Type': 'application/json' }, timeout: '10s' },
   );
 
-  if (res.status === 201) reserved.add(1);
+  // kafka 방식은 저장 전에 응답하므로 202다 (decisions/008)
+  if (res.status === 201 || res.status === 202) reserved.add(1);
   else if (res.status === 409) soldOut.add(1);
   else unexpected.add(1);
 }
