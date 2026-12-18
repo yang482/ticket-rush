@@ -113,13 +113,11 @@ consumers start
 drain=$(wait_saved)
 {
   echo "drain_seconds=${drain}"
-  if [[ "$BACKLOG" == "1" ]]; then
-    # 초당 저장 수 = 저장한 수 ÷ (마지막 저장 시각 - 첫 저장 시각). 모두 판매 뒤에 저장되므로 컨슈머의 저장 능력이다 (009)
+  if [[ "$strategy" == "kafka" ]]; then
+    # 초당 저장 수 = 저장한 수 ÷ (마지막 저장 시각 - 첫 저장 시각)
+    # BACKLOG=1이면 모두 판매 뒤에 저장되므로 컨슈머의 저장 능력이다 (009).
+    # 아니면 판매와 동시에 저장한 속도다. 컨슈머가 판매를 따라잡으면 판매 속도와 같아진다 (17)
     db -qtA -c "SELECT 'saves_per_second=' || ROUND(COUNT(*) / NULLIF(EXTRACT(EPOCH FROM MAX(created_at) - MIN(created_at)), 0)) FROM reservation" | tr -d '\r'
-  elif [[ "$strategy" == "kafka" ]]; then
-    # 초당 저장 수 = 저장한 수 ÷ (k6 실행 시간 + 저장 대기). 판매가 k6 시작과 함께 시작된다고 보고 구한 대략적인 값이다 (13)
-    saved=$(db -qtA -c 'SELECT COUNT(*) FROM reservation' | tr -d '\r')
-    awk -v n="$saved" -v d="$drain" '/^real/ { printf "saves_per_second=%.0f\n", n / ($2 + d) }' "${out}/k6time.txt"
   fi
 } | tee "${out}/drain.txt"
 db < load-test/verify.sql | tee "${out}/verify.txt"
