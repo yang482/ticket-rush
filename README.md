@@ -80,7 +80,7 @@ Java 25 · Spring Boot 4.2 · JPA · PostgreSQL 18 · Redis 8 · Kafka 4.4
 - **재고 1000에서는 Kafka의 효과가 보이지 않았다.** 저장할 예매가 적어 DB가 병목이 아니었다. 재고를 100000으로 늘리자 응답 전 저장은 p95 7.2초에 절반만 팔렸고, Kafka는 p95 6.6ms로 모두 팔았다. 대신 저장이 65초 늦게 끝났다 ([11](docs/experiments/11-kafka.md)~[13](docs/experiments/13-kafka-stock100k.md)).
 - **컨슈머를 3배로 늘려도 저장 속도는 1.18배였다.** 병목은 컨슈머 수가 아니라 같은 행의 잠금이다. 500건씩 모아 재고를 한 번에 줄이자 61.9배가 됐고, 판매와 동시에 저장이 끝났다 ([14](docs/experiments/14-kafka-backlog-baseline.md)~[17](docs/experiments/17-kafka-batch500-live.md)).
 - **컨슈머가 죽어도 API는 에러 없이 접수했고, 다시 뜬 컨슈머가 모두 저장했다.** 강제 종료는 같은 메시지를 다시 받게 만들었지만 `ON CONFLICT`가 막았다. 강제 종료 뒤 약 45초 대기는 고정 멤버십으로 없앨 수 있었다 ([18](docs/experiments/18-consumer-kill.md)~[20](docs/experiments/20-consumer-kill-static.md)).
-- **가설이 틀린 경우가 많았다.** 08(Redis만 두면 빨라질 것), 11(Kafka가 더 빠를 것), 14(배치 1의 저장 속도), 18(강제 종료 회복 시간)이 예상과 달랐다. 틀린 이유를 따라가며 병목(행 잠금)과 Kafka의 동작(세션 시간)을 알게 됐다.
+- **가설이 틀린 경우가 많았다.** 05·06(측정 흔들림), 08(개선 10% 안, 10.2%로 경계), 11(Kafka가 더 빠를 것), 14(쌓아 두고 처리하는 저장 속도), 18(강제 종료 회복 시간)이 예상과 달랐다. 틀린 이유를 따라가며 측정 규칙(중앙값, 10%), 병목(행 잠금), Kafka의 동작(세션 시간)을 알게 됐다. 목록은 [회고](docs/RETROSPECTIVE.md)에 있다.
 
 ## 프로젝트 질문에 대한 답
 
