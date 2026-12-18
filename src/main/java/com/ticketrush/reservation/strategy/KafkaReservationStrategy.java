@@ -48,8 +48,12 @@ public class KafkaReservationStrategy implements ReservationStrategy {
         if (result == null) {
             throw new IllegalStateException("Redis 스크립트 결과가 없습니다");
         }
+        ReservationMessage message = new ReservationMessage(requestId, eventId, userId);
         if (result == ALREADY_RESERVED) {
-            return; // 이미 접수된 요청의 재시도. 처음과 같이 202로 응답한다
+            // 이미 재고를 확보한 요청의 재시도. 처음 요청이 발행 전에 죽었을 수 있으므로 다시 발행한다 (decisions/011).
+            // 이미 발행·저장됐다면 컨슈머가 중복으로 건너뛴다. 실패해도 재고는 돌려주지 않는다(처음 요청이 저장됐을 수 있다)
+            publish(id, message);
+            return;
         }
         if (result == SOLD_OUT) {
             throw new SoldOutException();
@@ -62,11 +66,19 @@ public class KafkaReservationStrategy implements ReservationStrategy {
         }
 
         try {
-            // 브로커 확인(acks=all)까지 기다린다. 실패는 delivery.timeout.ms 안에 예외로 돌아온다
-            kafka.send(KafkaReservationStrategy.TOPIC, id, new ReservationMessage(requestId, eventId, userId)).join();
-        } catch (CompletionException e) {
+            publish(id, message);
+        } catch (IllegalStateException e) {
             // 전송하지 못했으면 확보한 재고를 돌려준다
             redis.execute(RELEASE, keys, id);
+            throw e;
+        }
+    }
+
+    /** 브로커 확인(acks=all)까지 기다린다. 실패는 delivery.timeout.ms 안에 예외로 돌아온다. */
+    private void publish(String id, ReservationMessage message) {
+        try {
+            kafka.send(KafkaReservationStrategy.TOPIC, id, message).join();
+        } catch (CompletionException e) {
             throw new IllegalStateException("Kafka 전송에 실패했습니다: requestId=" + id, e.getCause());
         }
     }
