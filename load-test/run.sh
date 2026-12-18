@@ -4,6 +4,8 @@
 # 사용법: PEAK_RPS=500 bash load-test/run.sh 01-no-lock
 #   재고를 바꾸려면 STOCK=100000 (기본 1000)
 #   kafka 방식에서 BACKLOG=1이면 판매 중 컨슈머를 멈춰 두고, 끝난 뒤 쌓인 메시지를 처리하는 속도를 잰다 (decisions/009)
+#   ON_LOAD_START에 명령을 주면 측정 부하와 동시에 실행한다. 장애 실험용 (decisions/010)
+#     예: ON_LOAD_START="bash load-test/faults/stop-consumer.sh"
 #   실험 이름은 "번호-서버 방식"으로 시작해야 한다. 뒤에 설명을 붙일 수 있다 (예: 05-no-lock-pool20)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -83,6 +85,7 @@ wait_saved() {
   echo "peak_rps=${PEAK_RPS:-500}"
   echo "stock=${STOCK}"
   echo "backlog=${BACKLOG}"
+  echo "on_load_start=${ON_LOAD_START:-}"
   echo "max_vus=${MAX_VUS:-2000}"
   echo "warmup=${WARMUP_RPS:-2000}rps x ${WARMUP_DURATION:-30s}, rest ${WARMUP_REST:-10}s"
   echo "started_at=$(date -Iseconds)"
@@ -104,9 +107,19 @@ sleep "${WARMUP_REST:-10}"
 
 # k6가 실패해도 정합성 결과는 남긴다
 k6_status=0
+# 장애 실험: 측정 부하와 동시에 장애 명령을 실행하고, 출력(시각 기록)은 fault.txt에 남긴다
+fault=""
+if [[ -n "${ON_LOAD_START:-}" ]]; then
+  bash -c "$ON_LOAD_START" > "${out}/fault.txt" 2>&1 &
+  fault=$!
+fi
 # k6가 쓴 CPU 시간도 남긴다. (user + sys) / real 이 코어 수에 가까우면 k6가 한계일 수 있다
 /usr/bin/time -p -o "${out}/k6time.txt" \
   k6 run --summary-export "${out}/summary.json" load-test/reserve.js || k6_status=$?
+# 장애 명령이 컨슈머를 다시 띄우는 중일 수 있어 끝날 때까지 기다린 뒤 저장 완료를 확인한다
+if [[ -n "$fault" ]]; then
+  wait "$fault" || echo "장애 명령이 실패했습니다. ${out}/fault.txt 를 확인하세요." >&2
+fi
 # kafka 방식: k6가 끝난 뒤 컨슈머가 남은 저장을 마치기까지 걸린 시간(초). 다른 방식은 0
 # BACKLOG=1이면 여기서 컨슈머를 켜므로, 쌓인 메시지를 모두 처리하는 시간이 된다
 consumers start
@@ -118,6 +131,8 @@ drain=$(wait_saved)
     # BACKLOG=1이면 모두 판매 뒤에 저장되므로 컨슈머의 저장 능력이다 (009).
     # 아니면 판매와 동시에 저장한 속도다. 컨슈머가 판매를 따라잡으면 판매 속도와 같아진다 (17)
     db -qtA -c "SELECT 'saves_per_second=' || ROUND(COUNT(*) / NULLIF(EXTRACT(EPOCH FROM MAX(created_at) - MIN(created_at)), 0)) FROM reservation" | tr -d '\r'
+    # 저장 사이의 가장 긴 공백(초). 장애 실험에서 컨슈머가 멈춰 있던 시간을 보여 준다 (010)
+    db -qtA -c "SELECT 'max_save_gap_seconds=' || ROUND(EXTRACT(EPOCH FROM MAX(gap))::numeric, 2) FROM (SELECT created_at - LAG(created_at) OVER (ORDER BY created_at) AS gap FROM reservation) t" | tr -d '\r'
   fi
 } | tee "${out}/drain.txt"
 db < load-test/verify.sql | tee "${out}/verify.txt"
