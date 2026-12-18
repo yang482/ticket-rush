@@ -13,7 +13,7 @@ Java 25 · Spring Boot 4.2 · JPA · PostgreSQL 18 · Redis 8 · Kafka 4.4
 | 2. Redis 재고 선점 (DECR) | 3,884 req/s | 2,158ms | 0 | [08](docs/experiments/08-redis-decr.md) |
 | 2. Redis 재고 선점 (Lua) | 7,000 req/s ※ | 1.13ms | 0 | [09](docs/experiments/09-redis-lua.md) |
 | 3. Kafka 비동기 저장 | 7,000 req/s ※ | 1.36ms | 0 | [11](docs/experiments/11-kafka.md) |
-| 4. 파티션/컨슈머/배치 튜닝 | | | | |
+| 4. 파티션/컨슈머/배치 튜닝 | - | - | - | 재고 100000에서 측정 (아래 표) |
 | 5. 장애 실험 | | | | |
 
 모든 단계는 같은 조건(PEAK_RPS 8000, 재고 1000)에서 3회 측정한 중앙값이다. 조건과 판단 기준은 [측정 절차](docs/experiments/README.md#비교-기준-조건)에 있다. 중앙값 차이가 10% 안이면 잡음으로 본다.
@@ -28,8 +28,22 @@ Java 25 · Spring Boot 4.2 · JPA · PostgreSQL 18 · Redis 8 · Kafka 4.4
 |---|---|---|---|---|---|---|
 | Redis Lua (응답 전 저장) | 7,212ms | 51,290 (절반) | 0초 | 약 1,100 | 0 | [12](docs/experiments/12-redis-lua-stock100k.md) |
 | Kafka (응답 뒤 저장) | 6.59ms | 100,000 (전부) | 65초 | 약 950 | 0 | [13](docs/experiments/13-kafka-stock100k.md) |
+| Kafka + 배치 500 | 6.61ms | 100,000 (전부) | **0초** | 약 6,700 (판매 속도) | 0 | [17](docs/experiments/17-kafka-batch500-live.md) |
 
-저장 대기는 k6가 끝난 뒤 DB 저장이 모두 끝나기까지 걸린 시간이다. Kafka는 응답을 DB 저장에서 떼어 내 응답 시간을 줄였고, 그 대가로 저장이 늦게 끝난다. 초당 저장 수는 두 방식이 비슷하다. 같은 공연 행의 재고를 차례로 UPDATE하는 것이 저장 속도를 묶는 것으로 보인다(추정).
+저장 대기는 k6가 끝난 뒤 DB 저장이 모두 끝나기까지 걸린 시간이다. Kafka는 응답을 DB 저장에서 떼어 내 응답 시간을 줄였고, 그 대가로 저장이 늦게 끝났다(13). 저장 속도를 묶은 것은 같은 공연 행의 재고를 건마다 UPDATE하는 잠금이었다(15). 메시지를 500건씩 모아 재고를 한 번에 줄이자 컨슈머가 판매를 따라잡아 저장 대기가 사라졌다(17).
+
+### 컨슈머 저장 능력 (4단계)
+
+판매 중에는 컨슈머를 멈춰 쌓아 두고, 판매 뒤 10만 건을 처리하는 속도로 쟀다([decisions/009](docs/decisions/009-kafka-tuning.md)). 한 건씩 저장(14·15)은 3회 중앙값, 배치(16)는 크기마다 1회다.
+
+| 설정 | 초당 저장 수 | 기준 대비 | 기록 |
+|---|---|---|---|
+| 컨슈머 1, 한 건씩 | 1,244 | 1.0배 | [14](docs/experiments/14-kafka-backlog-baseline.md) |
+| 컨슈머 3, 한 건씩 | 1,469 | 1.18배 | [15](docs/experiments/15-kafka-consumers3.md) |
+| 컨슈머 1, 배치 500 | 76,988 | 61.9배 | [16](docs/experiments/16-kafka-batch.md) |
+| 컨슈머 1, 배치 2000 | 100,005 | 80.4배 | [16](docs/experiments/16-kafka-batch.md) |
+
+컨슈머를 3배로 늘려도 같은 행 잠금 때문에 1.18배에 그쳤다. 잠금 횟수를 줄이는 배치가 훨씬 효과적이었다. 운영 배치 크기는 실패 시 영향과 잠금 시간을 고려해 500으로 정했다.
 
 ## 측정 환경
 
