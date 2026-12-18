@@ -1,0 +1,6 @@
+signal=KILL
+stop_at=1797560642.676
+stopped_at=1797560642.828
+start_at=1797560652.880
+started_at=1797560658.996
+redelivered_skipped=40

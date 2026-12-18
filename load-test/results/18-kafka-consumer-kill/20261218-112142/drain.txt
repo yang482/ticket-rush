@@ -1,0 +1,3 @@
+drain_seconds=11
+saves_per_second=1956
+max_save_gap_seconds=45.14
