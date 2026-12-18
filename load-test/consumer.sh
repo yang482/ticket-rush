@@ -4,6 +4,7 @@
 # 사용법:
 #   bash load-test/consumer.sh start          # 컨슈머 프로세스 시작 (포트 CONSUMER_PORT, 기본 8081)
 #   bash load-test/consumer.sh stop [KILL|TERM]  # KILL: 강제 종료(kill -9), TERM: 정상 종료 (기본)
+#   INSTANCE_ID=consumer-1 bash load-test/consumer.sh start  # 고정 멤버십(group.instance.id)으로 시작 (20)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -12,9 +13,14 @@ port="${CONSUMER_PORT:-8081}"
 
 case "${1:?start 또는 stop}" in
   start)
+    # 고정 멤버십: 키에 점이 있어 환경 변수로는 못 넘기므로 실행 인자로 준다
+    args=()
+    if [[ -n "${INSTANCE_ID:-}" ]]; then
+      args+=("--spring.kafka.consumer.properties[group.instance.id]=${INSTANCE_ID}")
+    fi
     SERVER_PORT="$port" RESERVATION_STRATEGY=kafka \
       RESERVATION_KAFKA_BATCHSIZE="${RESERVATION_KAFKA_BATCHSIZE:-500}" \
-      java -jar build/libs/ticket-rush-0.0.1-SNAPSHOT.jar >> build/consumer.log 2>&1 &
+      java -jar build/libs/ticket-rush-0.0.1-SNAPSHOT.jar ${args[@]+"${args[@]}"} >> build/consumer.log 2>&1 &
     echo $! > "$pidfile"
     for _ in $(seq 1 120); do
       curl -fs "localhost:${port}/actuator/health" > /dev/null 2>&1 && exit 0
