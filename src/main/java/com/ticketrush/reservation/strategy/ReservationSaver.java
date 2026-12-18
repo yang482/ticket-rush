@@ -5,6 +5,8 @@ import com.ticketrush.reservation.DuplicateRequest;
 import com.ticketrush.reservation.Reservation;
 import com.ticketrush.reservation.ReservationRepository;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -20,6 +22,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Component
 @ConditionalOnExpression("'${reservation.strategy}' == 'kafka' and ${reservation.kafka.batch-size} == 1")
 public class ReservationSaver {
+
+    private static final Logger log = LoggerFactory.getLogger(ReservationSaver.class);
 
     private final TransactionTemplate transaction;
     private final EventRepository eventRepository;
@@ -48,6 +52,7 @@ public class ReservationSaver {
             if (!DuplicateRequest.isCause(e)) {
                 throw e;
             }
+            log.info("중복 메시지 건너뜀: 1건 (requestId={})", message.requestId());
         }
     }
 }

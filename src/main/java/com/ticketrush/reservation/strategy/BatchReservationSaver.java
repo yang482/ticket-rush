@@ -6,6 +6,8 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -21,6 +23,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Component
 @ConditionalOnExpression("'${reservation.strategy}' == 'kafka' and ${reservation.kafka.batch-size} > 1")
 public class BatchReservationSaver {
+
+    private static final Logger log = LoggerFactory.getLogger(BatchReservationSaver.class);
 
     private static final String INSERT = """
             INSERT INTO reservation (request_id, event_id, user_id, created_at)
@@ -55,6 +59,10 @@ public class BatchReservationSaver {
 
     private void saveEvent(Long eventId, List<ReservationMessage> messages) {
         int inserted = insertIgnoringDuplicates(eventId, messages);
+        if (inserted < messages.size()) {
+            // 이미 저장된 메시지를 다시 받았다(컨슈머가 오프셋 커밋 전에 멈춘 경우 등). 장애 실험에서 센다 (decisions/010)
+            log.info("중복 메시지 건너뜀: {}건 (배치 {}건)", messages.size() - inserted, messages.size());
+        }
         if (inserted == 0) {
             return; // 모두 이미 저장된 메시지다
         }
