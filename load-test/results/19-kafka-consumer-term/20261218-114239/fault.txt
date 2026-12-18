@@ -1,0 +1,6 @@
+signal=TERM
+stop_at=1797561805.647
+stopped_at=1797561805.807
+start_at=1797561815.858
+started_at=1797561821.323
+redelivered_skipped=0
