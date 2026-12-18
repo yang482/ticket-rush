@@ -71,7 +71,40 @@ Java 25 · Spring Boot 4.2 · JPA · PostgreSQL 18 · Redis 8 · Kafka 4.4
 
 ## 실험에서 배운 것
 
-실험이 끝날 때마다 발견한 문제와 결과를 한 항목씩 추가한다. 상세 기록은 `docs/experiments`에 둔다.
+실험마다 발견한 것을 한 줄씩 남긴다. 상세 기록은 `docs/experiments`에 둔다.
+
+- **락 없이는 부하가 클수록 초과 판매가 늘었다.** 2000 rps까지 7건이던 초과 판매가 8000 rps에서 3,618건(재고의 3.6배)이 됐다. 응답이 느려질수록 트랜잭션이 겹치는 시간이 길어진다 ([03](docs/experiments/03-no-lock-limit.md)).
+- **같은 장비에서도 회차마다 약 10% 흔들린다.** 그래서 3회 중앙값으로 비교하고, 10% 안의 차이는 잡음으로 본다 ([04](docs/experiments/04-no-lock-baseline.md)~[06](docs/experiments/06-no-lock-baseline.md)).
+- **조건부 UPDATE는 초과 판매를 0으로 만들었지만 처리량이 20% 줄었다.** 같은 공연 행에 대한 잠금을 기다리기 때문이다 ([07](docs/experiments/07-conditional-update.md)).
+- **Redis를 앞에 두는 것만으로는 효과가 거의 없었다.** DECR 뒤에 매번 DB에 저장하면 병목은 그대로다(+10.2%, 잡음 경계). 매진 요청까지 DB로 가지 않게 Lua로 확인·차감을 한 번에 처리하자 p95가 2초대에서 1ms대로 떨어졌다 ([08](docs/experiments/08-redis-decr.md), [09](docs/experiments/09-redis-lua.md)).
+- **재고 1000에서는 Kafka의 효과가 보이지 않았다.** 저장할 예매가 적어 DB가 병목이 아니었다. 재고를 100000으로 늘리자 응답 전 저장은 p95 7.2초에 절반만 팔렸고, Kafka는 p95 6.6ms로 모두 팔았다. 대신 저장이 65초 늦게 끝났다 ([11](docs/experiments/11-kafka.md)~[13](docs/experiments/13-kafka-stock100k.md)).
+- **컨슈머를 3배로 늘려도 저장 속도는 1.18배였다.** 병목은 컨슈머 수가 아니라 같은 행의 잠금이다. 500건씩 모아 재고를 한 번에 줄이자 61.9배가 됐고, 판매와 동시에 저장이 끝났다 ([14](docs/experiments/14-kafka-backlog-baseline.md)~[17](docs/experiments/17-kafka-batch500-live.md)).
+- **컨슈머가 죽어도 API는 에러 없이 접수했고, 다시 뜬 컨슈머가 모두 저장했다.** 강제 종료는 같은 메시지를 다시 받게 만들었지만 `ON CONFLICT`가 막았다. 강제 종료 뒤 약 45초 대기는 고정 멤버십으로 없앨 수 있었다 ([18](docs/experiments/18-consumer-kill.md)~[20](docs/experiments/20-consumer-kill-static.md)).
+- **가설이 틀린 경우가 많았다.** 08(Redis만 두면 빨라질 것), 11(Kafka가 더 빠를 것), 14(배치 1의 저장 속도), 18(강제 종료 회복 시간)이 예상과 달랐다. 틀린 이유를 따라가며 병목(행 잠금)과 Kafka의 동작(세션 시간)을 알게 됐다.
+
+## 프로젝트 질문에 대한 답
+
+[GOAL](docs/GOAL.md)의 완료 기준에 있는 질문이다.
+
+**왜 DB만으로는 부족했는가? Redis와 Kafka는 각각 무엇을 해결했는가?**
+- DB만으로는 정합성과 성능을 함께 얻지 못했다. 락이 없으면 초과 판매가 수천 건 났고, 조건부 UPDATE로 막으면 같은 행의 잠금을 기다려 p95가 2.4초가 됐다 ([05](docs/experiments/05-no-lock-baseline.md), [07](docs/experiments/07-conditional-update.md)).
+- Redis(Lua)는 **재고 판정**을 DB 밖으로 뺐다. 매진 요청은 DB에 가지 않고, 초과 판매도 Redis에서 막는다. p95 2초대 → 1ms대 ([09](docs/experiments/09-redis-lua.md)).
+- Kafka는 **저장**을 응답 밖으로 뺐다. 판매가 많아 DB 쓰기가 몰려도 응답이 느려지지 않는다. 재고 100000에서 p95 7.2초 → 6.6ms ([12](docs/experiments/12-redis-lua-stock100k.md), [13](docs/experiments/13-kafka-stock100k.md)).
+
+**Redis 선점 후 Kafka 발행 전에 서버가 죽으면 어떻게 되는가?**
+- Redis에서는 팔렸는데 메시지가 없다. 클라이언트가 같은 `requestId`로 재시도하면 다시 발행해 저장된다. 처음에는 재시도가 발행 없이 202로 끝나 예매가 사라지는 버그가 있었고, 이 질문을 확인하다 찾아 고쳤다 ([decisions/011](docs/decisions/011-retry-republish.md), `KafkaRetryAfterCrashTest`).
+- 클라이언트가 재시도하지 않으면 그 재고는 팔리지 않고 남는다(초과 판매는 아님). 정리 작업이나 결과 조회 API로 대응할 수 있지만 구현하지 않았다.
+
+**같은 메시지가 두 번 오면 어떻게 되는가?**
+- 한 번만 저장된다. 예매는 `requestId` 유니크 제약을 두고 `INSERT ... ON CONFLICT DO NOTHING`으로 저장하며, 실제로 넣은 수만큼만 재고를 줄인다. 컨슈머 강제 종료 실험에서 40건, 37건을 다시 받았고 모두 건너뛰었다 ([18](docs/experiments/18-consumer-kill.md), [20](docs/experiments/20-consumer-kill-static.md)).
+
+**Kafka를 도입하면서 감수한 단점은 무엇인가?**
+- **저장이 응답보다 늦다.** 202는 "접수됨"일 뿐이다. 한 건씩 저장할 때는 판매 뒤 65초가 걸렸다(배치로 해소) ([13](docs/experiments/13-kafka-stock100k.md), [17](docs/experiments/17-kafka-batch500-live.md)).
+- **사용자가 결과를 바로 알 수 없다.** 결과 조회 API는 만들지 않았다 ([decisions/008](docs/decisions/008-kafka-async-save.md)).
+- **같은 메시지를 다시 받을 수 있어 저장을 멱등하게 만들어야 한다** ([18](docs/experiments/18-consumer-kill.md)).
+- **컨슈머가 죽으면 그동안 저장이 멈춘다.** 강제 종료는 기본 설정에서 약 45초 ([18](docs/experiments/18-consumer-kill.md)).
+- **Redis와 DB 두 곳에 재고가 있다.** 발행 전 장애처럼 둘이 어긋나는 경우를 따로 다뤄야 한다 ([decisions/011](docs/decisions/011-retry-republish.md)).
+- **운영할 구성요소가 늘었다.** 브로커, 토픽, 컨슈머 그룹, DLT. 이 프로젝트는 브로커 1대라 브로커 장애에 대비하지 못한다 ([decisions/010](docs/decisions/010-consumer-failure.md)).
 
 ## 실행
 
