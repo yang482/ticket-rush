@@ -1,0 +1,10 @@
+strategy=kafka
+server_info={"reservation":{"strategy":"kafka","kafka":{"partitions":"1","consumers":"1","batch-size":"500"}}}
+commit=5393274
+peak_rps=8000
+stock=100000
+backlog=0
+on_load_start=INSTANCE_ID=consumer-1 SIGNAL=KILL bash load-test/faults/stop-consumer.sh
+max_vus=8000
+warmup=2000rps x 30s, rest 10s
+started_at=2026-12-18T11:59:07+09:00
