@@ -1,0 +1,64 @@
+# Kubernetes 환경 설명과 배포 방법
+
+예매 요청이 들어오는 동안 배포하거나 Pod가 죽어도 예매가 안전한지 확인하기 위한 환경이다. 이렇게 정한 이유는 [decisions/012](decisions/012-k8s-environment.md), 실험 기록은 [experiments/k8s](experiments/k8s/), 용어는 [learned/kubernetes](learned/kubernetes.md)에 있다.
+
+## 구성
+
+```
+Mac ─ 서버:30080 ─▶ Service ─┬─▶ API Pod (워커 1) ─┐
+                             └─▶ API Pod (워커 2) ─┤
+                                                   ├─▶ Redis, Kafka, PostgreSQL (Compose)
+                                 컨슈머 Pod 1개 ───┘
+```
+
+- 앱은 kind 클러스터(컨트롤 플레인 1, 워커 2)에서, DB, Redis, Kafka는 같은 서버의 Docker Compose에서 돈다.
+- API와 컨슈머는 같은 이미지를 쓰고 환경 변수로 역할을 나눈다.
+
+## 환경
+
+처리량과 응답 시간은 비교하지 않는다. 확인하는 것은 요청 실패 수, 유실과 중복, 복구 시간이다.
+
+| 항목 | 개발, 부하 발생 | 배포, 장애 실험 |
+|---|---|---|
+| 장비 | MacBook Pro 14 (Apple M2 Pro, 10코어, 메모리 16GB) | 별도 PC (Intel Xeon E-2224G, 4코어, 메모리 32GB) |
+| CPU 종류 | arm64 | amd64 |
+| OS | macOS 27 | Windows 11의 WSL2 Ubuntu 26.04 (메모리 16GB 할당) |
+| 실행하는 것 | k6 | kind(앱), Docker Compose(DB, Redis, Kafka) |
+| 네트워크 | Wi-Fi | 유선 1Gbps, 같은 내부망 |
+
+## 파일
+
+| 위치 | 역할 |
+|---|---|
+| `Dockerfile` | 앱을 이미지로 만든다 |
+| `infra/kind/cluster.yaml` | 클러스터를 만든다 |
+| `infra/k8s/` | 클러스터 안에 앱을 띄운다 (Deployment, Service, ConfigMap) |
+| `infra/server/install.sh` | 서버에 Docker Engine, kind, kubectl을 설치한다 |
+| `infra/server/compose.yaml` | DB, Redis, Kafka를 클러스터와 같은 네트워크에 연결한다 |
+| `infra/server/deploy.sh` | 이미지 빌드부터 배포, 응답 확인까지 한다 |
+
+## 배포
+
+서버(Ubuntu 26.04, amd64)의 리포 폴더에서 실행한다. 처음 한 번만 하는 준비:
+
+```bash
+sudo bash infra/server/install.sh
+sudo usermod -aG docker "$USER"   # 다시 로그인해야 적용된다
+cp .env.example .env              # 비밀번호 변경
+kind create cluster --config infra/kind/cluster.yaml --wait 120s
+docker compose -f compose.yaml -f infra/server/compose.yaml up -d --wait
+```
+
+배포할 때마다:
+
+```bash
+bash infra/server/deploy.sh
+```
+
+현재 커밋을 빌드해 커밋 해시를 이미지 태그로 달고, 앱 Pod만 바꾼다. DB, Redis, Kafka는 재시작하지 않는다. 다른 장비에서 `http://<서버 주소>:30080`으로 접속하려면 서버의 방화벽에서 TCP 30080을 열어야 한다.
+
+## 알려진 한계
+
+- readiness probe가 아직 없어 배포 직후 요청이 실패할 수 있다 ([21](experiments/k8s/21-k8s-deploy.md)). 다음 실험에서 다룬다.
+- 노드 3개가 모두 서버 한 대 안의 컨테이너다. Pod 장애만 확인하며, 서버 장애에 견딘다고 말할 수 없다.
+- DB, Redis, Kafka는 각각 하나다.

@@ -4,7 +4,7 @@
 
 - **확인할 것:** API Pod 2개가 서로 다른 워커에 뜨는가. 다른 장비에서 보낸 예매가 Service → API → Kafka → 컨슈머를 거쳐 DB에 저장되는가. 같은 `requestId`를 다시 보내도 한 번만 저장되는가.
 - **바꾼 것:** 실행 위치와 방식. 앱 코드는 바꾸지 않았다. `localhost` 주소는 환경 변수로 덮어썼다(`infra/k8s/config.yaml`).
-- **환경:** README "2차: Kubernetes 실험 환경" / Docker Engine 29.10.2, kind 0.33.0, Kubernetes 1.37.0 / 커밋 `02aed7a` (처음 확인은 `5fc314f` + 커밋 전 파일. 설정값은 같고 주석만 다르다) / `RESERVATION_STRATEGY=kafka`, 파티션 1, 배치 500, 재고 1000
+- **환경:** `docs/K8S.md` "환경" / Docker Engine 29.10.2, kind 0.33.0, Kubernetes 1.37.0 / 커밋 `02aed7a` (처음 확인은 `5fc314f` + 커밋 전 파일. 설정값은 같고 주석만 다르다) / `RESERVATION_STRATEGY=kafka`, 파티션 1, 배치 500, 재고 1000
   - API: Pod 2개, `SPRING_KAFKA_LISTENER_AUTOSTARTUP=false`
   - 컨슈머: Pod 1개, 같은 이미지
   - 준비 상태 확인(readiness probe)은 두지 않았다. 다음 실험에서 없을 때와 있을 때를 비교한다.
