@@ -1,0 +1,72 @@
+요청 9501  202 9501  실패 0  (status/k6 오류: {})
+유실(202인데 저장 안 됨) 0  중복 저장 0  실패로 보였지만 저장됨 0  db=90499 redis=90499 reserved=9501
+응답한 Pod: {'ticket-api-77cff46d66-rxlcq': 2235, 'ticket-api-77cff46d66-c4rdw': 2574, 'ticket-api-cbddbc86-m757l': 1919, 'ticket-api-cbddbc86-nlt6b': 964, 'ticket-api-77cff46d66-7d2m7': 1107, 'ticket-api-77cff46d66-kl9jl': 702}
+    -14.1초 ENDPOINTS ticket-api-77cff46d66-c4rdw=true ticket-api-77cff46d66-rxlcq=true
+     -0.0초 BEFORE ticket-api=ticket-rush:cb22d49-dirty ticket-consumer=ticket-rush:cb22d49-dirty
+      0.0초 DEPLOY_START
+      0.0초 DEPLOY_LOG == 빌드: ticket-rush:f15b5ac
+     11.0초 DEPLOY_LOG sha256:a857fceaafc5fbf94c06c3f01c9f9c091ab646f1e3812553b747d6aff078b1c0
+     11.8초 DEPLOY_LOG Image: "ticket-rush:f15b5ac" with ID "sha256:a857fceaafc5fbf94c06c3f01c9f9c091ab646f1e3812553b747d6aff078b1c0" not yet present on node "ticket-rush-control-plane", loading...
+     12.0초 DEPLOY_LOG Image: "ticket-rush:f15b5ac" with ID "sha256:a857fceaafc5fbf94c06c3f01c9f9c091ab646f1e3812553b747d6aff078b1c0" not yet present on node "ticket-rush-worker2", loading...
+     12.3초 DEPLOY_LOG Image: "ticket-rush:f15b5ac" with ID "sha256:a857fceaafc5fbf94c06c3f01c9f9c091ab646f1e3812553b747d6aff078b1c0" not yet present on node "ticket-rush-worker", loading...
+     50.1초 DEPLOY_LOG == 배포
+     50.5초 DEPLOY_LOG namespace/ticket-rush unchanged
+     50.8초 DEPLOY_LOG secret/ticket-rush-db unchanged
+     51.5초 DEPLOY_LOG namespace/ticket-rush unchanged
+     51.6초 DEPLOY_LOG configmap/ticket-rush-config unchanged
+     51.7초 DEPLOY_LOG service/ticket-api unchanged
+     51.8초 DEPLOY_LOG deployment.apps/ticket-api configured
+     52.4초 DEPLOY_LOG deployment.apps/ticket-consumer configured
+     52.7초 DEPLOY_LOG Waiting for deployment "ticket-api" rollout to finish: 0 out of 2 new replicas have been updated...
+     53.3초 DEPLOY_LOG Waiting for deployment "ticket-api" rollout to finish: 1 out of 2 new replicas have been updated...
+     58.8초 ENDPOINTS ticket-api-77cff46d66-c4rdw=true ticket-api-77cff46d66-rxlcq=true ticket-api-cbddbc86-m757l=false
+     75.4초 ENDPOINTS ticket-api-77cff46d66-c4rdw=true ticket-api-77cff46d66-rxlcq=true ticket-api-cbddbc86-m757l=true
+     75.8초 DEPLOY_LOG Waiting for deployment "ticket-api" rollout to finish: 1 out of 2 new replicas have been updated...
+     76.2초 ENDPOINTS ticket-api-77cff46d66-c4rdw=true ticket-api-77cff46d66-rxlcq=false ticket-api-cbddbc86-m757l=true
+     77.0초 DEPLOY_LOG Waiting for deployment "ticket-api" rollout to finish: 1 out of 2 new replicas have been updated...
+     77.2초 DEPLOY_LOG Waiting for deployment "ticket-api" rollout to finish: 1 old replicas are pending termination...
+     82.4초 ENDPOINTS ticket-api-77cff46d66-c4rdw=true ticket-api-77cff46d66-rxlcq=false ticket-api-cbddbc86-m757l=true ticket-api-cbddbc86-nlt6b=false
+     83.3초 ENDPOINTS ticket-api-77cff46d66-c4rdw=true ticket-api-cbddbc86-m757l=true ticket-api-cbddbc86-nlt6b=false
+     83.5초 DEPLOY_LOG Waiting for deployment "ticket-api" rollout to finish: 1 old replicas are pending termination...
+     93.9초 ENDPOINTS ticket-api-77cff46d66-c4rdw=true ticket-api-cbddbc86-m757l=true ticket-api-cbddbc86-nlt6b=true
+     94.4초 DEPLOY_LOG Waiting for deployment "ticket-api" rollout to finish: 1 old replicas are pending termination...
+     94.9초 ENDPOINTS ticket-api-77cff46d66-c4rdw=false ticket-api-cbddbc86-m757l=true ticket-api-cbddbc86-nlt6b=true
+     95.3초 DEPLOY_LOG deployment "ticket-api" successfully rolled out
+     95.6초 DEPLOY_LOG Waiting for deployment "ticket-consumer" rollout to finish: 1 old replicas are pending termination...
+    102.0초 ENDPOINTS ticket-api-cbddbc86-m757l=true ticket-api-cbddbc86-nlt6b=true
+    113.1초 DEPLOY_LOG error: deployment "ticket-consumer" exceeded its progress deadline
+    113.1초 DEPLOY_LOG == 배포 실패. 이전 버전으로 되돌립니다
+    113.3초 DEPLOY_LOG NAME READY STATUS RESTARTS AGE
+    113.3초 DEPLOY_LOG ticket-api-cbddbc86-m757l 1/1 Running 0 62s
+    113.3초 DEPLOY_LOG ticket-api-cbddbc86-nlt6b 1/1 Running 0 37s
+    113.3초 DEPLOY_LOG ticket-consumer-5fc68dbb74-jddmj 1/1 Running 0 3m21s
+    113.3초 DEPLOY_LOG ticket-consumer-97b4b864d-6zcg9 0/1 Error 2 (34s ago) 61s
+    113.5초 DEPLOY_LOG Warning: resource deployments/ticket-api was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+    113.6초 DEPLOY_LOG deployment.apps/ticket-api rolled back
+    114.0초 DEPLOY_LOG Warning: resource deployments/ticket-consumer was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+    114.4초 DEPLOY_LOG deployment.apps/ticket-consumer rolled back
+    115.4초 DEPLOY_LOG Waiting for deployment "ticket-api" rollout to finish: 1 out of 2 new replicas have been updated...
+    120.8초 ENDPOINTS ticket-api-cbddbc86-m757l=true ticket-api-cbddbc86-nlt6b=true ticket-api-77cff46d66-7d2m7=false
+    132.3초 ENDPOINTS ticket-api-cbddbc86-m757l=true ticket-api-cbddbc86-nlt6b=true ticket-api-77cff46d66-7d2m7=true
+    132.8초 DEPLOY_LOG Waiting for deployment "ticket-api" rollout to finish: 1 out of 2 new replicas have been updated...
+    132.9초 ENDPOINTS ticket-api-cbddbc86-m757l=true ticket-api-cbddbc86-nlt6b=false ticket-api-77cff46d66-7d2m7=true
+    133.4초 DEPLOY_LOG Waiting for deployment "ticket-api" rollout to finish: 1 out of 2 new replicas have been updated...
+    134.4초 DEPLOY_LOG Waiting for deployment "ticket-api" rollout to finish: 1 old replicas are pending termination...
+    139.3초 ENDPOINTS ticket-api-cbddbc86-m757l=true ticket-api-cbddbc86-nlt6b=false ticket-api-77cff46d66-7d2m7=true ticket-api-77cff46d66-kl9jl=false
+    140.7초 ENDPOINTS ticket-api-cbddbc86-m757l=true ticket-api-77cff46d66-7d2m7=true ticket-api-77cff46d66-kl9jl=false
+    141.0초 DEPLOY_LOG Waiting for deployment "ticket-api" rollout to finish: 1 old replicas are pending termination...
+    150.3초 ENDPOINTS ticket-api-cbddbc86-m757l=true ticket-api-77cff46d66-7d2m7=true ticket-api-77cff46d66-kl9jl=true
+    151.0초 DEPLOY_LOG Waiting for deployment "ticket-api" rollout to finish: 1 old replicas are pending termination...
+    151.6초 ENDPOINTS ticket-api-cbddbc86-m757l=false ticket-api-77cff46d66-7d2m7=true ticket-api-77cff46d66-kl9jl=true
+    152.1초 DEPLOY_LOG deployment "ticket-api" successfully rolled out
+    152.3초 DEPLOY_LOG deployment "ticket-consumer" successfully rolled out
+    152.3초 DEPLOY_LOG == 이전 버전으로 되돌렸습니다. 새 버전은 배포되지 않았습니다
+    152.3초 DEPLOY_EXIT 1
+    152.5초 PODS ticket-api-77cff46d66-7d2m7 1/1 Running 재시작 0, ticket-api-77cff46d66-kl9jl 1/1 Running 재시작 0, ticket-api-cbddbc86-m757l 1/1 Terminating 재시작 0, ticket-consumer-5fc68dbb74-jddmj 1/1 Running 재시작 0,
+    152.6초 IMAGE ticket-api ticket-rush:cb22d49-dirty
+    152.6초 IMAGE ticket-consumer ticket-rush:cb22d49-dirty
+    158.6초 ENDPOINTS ticket-api-77cff46d66-7d2m7=true ticket-api-77cff46d66-kl9jl=true
+     72.4초 포트 열림 ticket-api-cbddbc86-m757l
+     91.0초 포트 열림 ticket-api-cbddbc86-nlt6b
+    130.7초 포트 열림 ticket-api-77cff46d66-7d2m7
+    148.7초 포트 열림 ticket-api-77cff46d66-kl9jl

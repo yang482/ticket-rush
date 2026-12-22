@@ -55,12 +55,12 @@ docker compose -f compose.yaml -f infra/server/compose.yaml up -d --wait
 bash infra/server/deploy.sh
 ```
 
-현재 커밋을 빌드해 커밋 해시를 이미지 태그로 달고, 앱 Pod만 바꾼다. DB, Redis, Kafka는 재시작하지 않는다. 다른 장비에서 `http://<서버 주소>:30080`으로 접속하려면 서버의 방화벽에서 TCP 30080을 열어야 한다.
+현재 커밋을 빌드해 커밋 해시를 이미지 태그로 달고, 앱 Pod만 바꾼다. DB, Redis, Kafka는 재시작하지 않는다. 새 버전이 60초 안에 준비되지 않으면 API와 컨슈머를 모두 이전 버전으로 되돌리고 실패로 끝난다. 다른 장비에서 `http://<서버 주소>:30080`으로 접속하려면 서버의 방화벽에서 TCP 30080을 열어야 한다.
 
 ## 알려진 한계
 
 - 배포 중 요청 실패가 0인 것은 초당 50건에서 확인한 결과다 ([23](experiments/k8s/23-prestop.md)). Pod가 갑자기 죽는 경우는 아직 확인하지 않았다.
-- 배포가 실패해도 자동으로 되돌리지 않는다. 기존 Pod가 계속 요청을 받지만, `kubectl rollout undo`를 직접 실행해야 한다 ([24](experiments/k8s/24-broken-rollout.md)).
+- `deploy.sh`는 배포가 실패하면 이전 버전으로 되돌리지만, 설정(ConfigMap, Secret)과 저장된 데이터는 되돌리지 않는다 ([25](experiments/k8s/25-auto-rollback.md)). 정상으로 뜨지만 예매만 실패하는 버전은 알아채지 못한다.
 - liveness probe가 없다. 앱이 죽지 않고 멈추면 Service에서는 빠지지만 다시 뜨지는 않는다.
 - 노드 3개가 모두 서버 한 대 안의 컨테이너다. Pod 장애만 확인하며, 서버 장애에 견딘다고 말할 수 없다.
 - DB, Redis, Kafka는 각각 하나다.
