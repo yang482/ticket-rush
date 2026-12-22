@@ -1,0 +1,29 @@
+# Kafka 메시지를 DB에 저장한다. 요청을 받지 않으므로 Service가 없다
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ticket-consumer
+spec:
+  replicas: 1 # 파티션이 1개라 늘려도 하나만 일한다
+  selector:
+    matchLabels:
+      app: ticket-consumer
+  template:
+    metadata:
+      labels:
+        app: ticket-consumer
+    spec:
+      containers:
+        - name: app
+          image: ticket-rush:dev # deploy.sh가 커밋 해시 태그로 바꾼다
+          envFrom:
+            - configMapRef:
+                name: ticket-rush-config
+            - secretRef:
+                name: ticket-rush-db
+          resources:
+            requests:
+              cpu: 250m
+              memory: 768Mi
+            limits:
+              memory: 768Mi

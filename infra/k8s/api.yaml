@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ticket-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ticket-api
+  template:
+    metadata:
+      labels:
+        app: ticket-api
+    spec:
+      # API 2개를 서로 다른 워커에 둔다
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          # 앱을 띄울 수 없는 컨트롤 플레인은 계산에서 뺀다. 안 빼면 배포 중 추가되는 Pod가 뜨지 못한다
+          nodeTaintsPolicy: Honor
+          labelSelector:
+            matchLabels:
+              app: ticket-api
+          # 배포 중에는 같은 버전끼리만 나눈다
+          matchLabelKeys:
+            - pod-template-hash
+      containers:
+        - name: app
+          image: ticket-rush:dev # deploy.sh가 커밋 해시 태그로 바꾼다
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: ticket-rush-config
+            - secretRef:
+                name: ticket-rush-db
+          env:
+            # 저장은 컨슈머 Pod가 한다
+            - name: SPRING_KAFKA_LISTENER_AUTOSTARTUP
+              value: "false"
+          # 준비 상태 확인(probe)은 일부러 두지 않았다. 03에서 없을 때와 있을 때를 비교한다
+          resources:
+            requests:
+              cpu: 250m
+              memory: 768Mi
+            limits:
+              memory: 768Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ticket-api
+spec:
+  type: NodePort
+  selector:
+    app: ticket-api
+  ports:
+    - port: 80
+      targetPort: 8080
+      nodePort: 30080 # infra/kind/cluster.yaml이 서버의 30080과 연결한다

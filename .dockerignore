@@ -1,0 +1,8 @@
+# 빌드에 필요한 것만 넣는다. .env와 docs/private이 이미지에 들어가지 않게 한다
+*
+!gradlew
+!settings.gradle
+!build.gradle
+!gradle
+!src
+**/.DS_Store
