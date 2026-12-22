@@ -3,6 +3,7 @@
 # 부하는 이 장비에서, 배포와 DB 조회는 배포 서버에서 실행한다.
 # 사용법: BASE_URL=http://<서버>:30080 REMOTE=<표준 입력의 스크립트를 서버의 bash로 실행하는 명령> \
 #           bash load-test/k8s/run.sh 22-no-probe
+#   응답한 Pod를 기록하려면 먼저 서버에서 access-log.sh on 을 실행한다
 #   ACTION=none 이면 배포 없이 부하만 준다 (대조군)
 set -euo pipefail
 cd "$(dirname "$0")/../.."

@@ -45,6 +45,11 @@ spec:
               path: /actuator/health/readiness
               port: 8080
             periodSeconds: 2 # 기본 10초면 준비된 뒤에도 최대 10초를 더 기다린다
+          # 종료 신호를 5초 늦춘다. 그동안 Service의 연결 대상에서 먼저 빠져, 닫힌 Pod로 요청이 가지 않는다 (실험 23)
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
           resources:
             requests:
               cpu: 250m
