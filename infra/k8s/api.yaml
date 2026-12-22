@@ -39,7 +39,12 @@ spec:
             # 저장은 컨슈머 Pod가 한다
             - name: SPRING_KAFKA_LISTENER_AUTOSTARTUP
               value: "false"
-          # 준비 상태 확인(probe)은 일부러 두지 않았다. 03에서 없을 때와 있을 때를 비교한다
+          # 앱이 요청을 받을 수 있을 때만 Service에 연결한다. 없으면 배포 중 요청이 실패한다 (실험 22)
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            periodSeconds: 2 # 기본 10초면 준비된 뒤에도 최대 10초를 더 기다린다
           resources:
             requests:
               cpu: 250m
