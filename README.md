@@ -69,6 +69,18 @@ Java 25 · Spring Boot 4.2 · JPA · PostgreSQL 18 · Redis 8 · Kafka 4.4
 | JDK | OpenJDK 25.0.5 |
 | Docker | Docker Desktop 29.10 (VM: CPU 10, 메모리 약 4GB) |
 
+### 2차: Kubernetes 실험 환경 (준비 중)
+
+위 표는 1차(실험 01~20)의 환경이다. 2차는 두 장비를 나눠 쓴다. 처리량과 응답 시간은 비교하지 않는다 ([decisions/012](docs/decisions/012-k8s-environment.md)).
+
+| 항목 | 개발, 부하 발생 | 배포, 장애 실험 |
+|---|---|---|
+| 장비 | MacBook Pro 14 (Apple M2 Pro, 10코어, 메모리 16GB) | 별도 PC (Intel Xeon E-2224G, 4코어, 메모리 32GB) |
+| CPU 종류 | arm64 | amd64 |
+| OS | macOS 27 | Windows 11의 WSL2 Ubuntu 26.04 (메모리 16GB 할당) |
+| 실행하는 것 | k6 | kind(앱), Docker Compose(DB, Redis, Kafka) |
+| 네트워크 | Wi-Fi | 유선 1Gbps, 같은 내부망 |
+
 ## 실험에서 배운 것
 
 실험마다 발견한 것을 한 줄씩 남긴다. 상세 기록은 `docs/experiments`에 둔다.
