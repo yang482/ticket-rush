@@ -56,7 +56,7 @@ Java 25 · Spring Boot 4.2 · JPA · PostgreSQL 18 · Redis 8 · Kafka 4.4
 | 정상 종료 (SIGTERM) | 14.8초 | 0초 | 0 | 0 | 0 | 6.49ms | 0% | 0 | [19](docs/experiments/19-consumer-term.md) |
 | 강제 종료 + 고정 멤버십 | 14.7초 | 0초 | 0 | 0 | 3회 중 1회 37건 | 6.47ms | 0% | 0 | [20](docs/experiments/20-consumer-kill-static.md) |
 
-저장 공백은 저장 사이의 가장 긴 간격이다. 컨슈머가 멈춰도 API는 에러 없이 계속 접수했고, 다시 뜬 컨슈머가 쌓인 메시지를 모두 저장했다. 강제 종료는 저장 후 오프셋 커밋 전에 죽으면 같은 메시지를 다시 받는데, `ON CONFLICT DO NOTHING`이 건너뛰어 중복 저장은 0이었다. 강제 종료 뒤의 약 45초 대기는 브로커가 죽은 컨슈머를 세션 시간 동안 기다린 것으로, 고정 멤버십(`group.instance.id`)으로 없앨 수 있었다. 고정 멤버십은 ID 관리 부담 등 단점이 더 커서 운영 설정으로 두지 않았다([LEARNED](docs/LEARNED.md)).
+저장 공백은 저장 사이의 가장 긴 간격이다. 컨슈머가 멈춰도 API는 에러 없이 계속 접수했고, 다시 뜬 컨슈머가 쌓인 메시지를 모두 저장했다. 강제 종료는 저장 후 오프셋 커밋 전에 죽으면 같은 메시지를 다시 받는데, `ON CONFLICT DO NOTHING`이 건너뛰어 중복 저장은 0이었다. 강제 종료 뒤의 약 45초 대기는 브로커가 죽은 컨슈머를 세션 시간 동안 기다린 것으로, 고정 멤버십(`group.instance.id`)으로 없앨 수 있었다. 고정 멤버십은 ID 관리 부담 등 단점이 더 커서 운영 설정으로 두지 않았다([LEARNED](docs/learned/kafka.md)).
 
 ## 측정 환경
 
