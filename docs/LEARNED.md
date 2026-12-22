@@ -2,6 +2,32 @@
 
 작업하면서 처음 알게 된 것만 짧게 남긴다. 최신 항목을 위에 둔다.
 
+## Kubernetes 기본 용어: 클러스터, 노드, Pod, Service
+
+2026-12-22 · 관련: `docs/decisions/012-k8s-environment.md`
+
+클러스터는 서버 묶음, 노드는 서버, Pod는 서버에서 도는 앱, Service는 Pod들 앞의 고정 주소 겸 분배기다.
+
+| 용어 | 뜻 | 이 프로젝트 |
+|---|---|---|
+| 클러스터 | k8s가 관리하는 노드 묶음 | `ticket-rush` |
+| 노드 | 클러스터에 속한 서버 한 대 | 3개 |
+| 컨트롤 플레인 | Pod를 어디에 띄울지 정하고 상태를 관리하는 노드 | 1개 |
+| 워커 | 앱 Pod가 실행되는 노드 | 2개 |
+| Pod | 앱이 실행되는 가장 작은 단위. 보통 앱 컨테이너 하나가 들어간다 | API, 컨슈머 (예정) |
+| Deployment | Pod를 몇 개 유지할지 선언한다. 죽으면 새로 만들고, 새 버전으로 차례로 바꾼다 | API 2개, 컨슈머 1개 (예정) |
+| Service | Pod들 앞의 고정 주소. 준비된 Pod로 연결을 나눈다 | API 앞에 하나 (예정) |
+| NodePort | Service를 노드의 포트로 여는 방식 | 30080 |
+| 매니페스트 | 원하는 상태를 적은 YAML 파일 | `infra/` |
+| kind | Docker 컨테이너 하나를 노드 한 대처럼 써서 클러스터를 만드는 도구 (Kubernetes IN Docker) | 서버 한 대에 노드 3개 |
+
+헷갈렸던 것:
+
+- **워커 노드와 Pod는 다르다.** 노드는 서버이고 Pod는 그 안에서 실행된다. 노드 하나에 Pod가 여러 개 들어간다. Pod가 죽으면 그 앱만 새로 뜨고, 노드가 죽으면 그 안의 Pod가 모두 멈춘다. 그래서 API 2개를 서로 다른 워커에 나눠 둔다.
+- **Service는 게이트웨이가 아니라 클러스터 안의 로드밸런서에 가깝다.** Service는 IP와 포트만 보고 나눈다. 도메인이나 URL 경로로 나누는 것은 게이트웨이(Gateway, Ingress)이고, 보통 게이트웨이 → Service → Pod 순서로 놓는다.
+- **Service는 요청이 아니라 연결 단위로 나눈다.** 클라이언트가 연결을 재사용하면 요청이 한 Pod로 몰릴 수 있다.
+- **Pod는 새로 만들어지면 이름과 IP가 바뀐다.** 그래서 Pod에 직접 접속하지 않고 Service를 거친다.
+
 ## `ON CONFLICT`가 없는 DB에서 중복 저장 막기
 
 2026-12-18 · 관련: `docs/experiments/18-consumer-kill.md`, `BatchReservationSaver`, `ReservationSaver`
