@@ -40,7 +40,7 @@ for i in 1 2 3; do PEAK_RPS=8000 MAX_VUS=8000 bash load-test/run.sh NN-no-lock; 
 
 **4. 결과를 실험 문서에 옮긴다.** `docs/experiments/redis-kafka/_template.md`를 `NN-이름.md`로 복사해서 채운다.
 
-| 결과 파일 (`load-test/results/실험이름/실행시각/`) | 옮길 곳 |
+| 결과 파일 (`load-test/results/redis-kafka/실험이름/실행시각/`) | 옮길 곳 |
 |---|---|
 | `meta.txt` | 환경: 방식, 커밋 해시, PEAK_RPS, 워밍업 |
 | `summary.json` | 처리량(`http_reqs.rate`), p95·p99(`http_req_duration`), 에러율(`http_req_failed`), `dropped_iterations` |

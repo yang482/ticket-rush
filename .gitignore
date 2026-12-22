@@ -47,3 +47,7 @@ out/
 ### Operating system files ###
 .DS_Store
 Thumbs.db
+# k8s 실험의 원본 로그. 요청별 기록(requests.csv)과 요약(summary.txt)만 남긴다
+load-test/results/k8s/*/*/server.log
+load-test/results/k8s/*/*/k6.err
+load-test/results/k8s/*/*/k6.json

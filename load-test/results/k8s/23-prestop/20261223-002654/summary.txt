@@ -1,0 +1,16 @@
+요청 3000  202 3000  실패 0  (status/k6 오류: {})
+유실(202인데 저장 안 됨) 0  중복 저장 0  실패로 보였지만 저장됨 0  db=97000 redis=97000 reserved=3000
+응답한 Pod: {'ticket-api-6459c8fcf5-j78ml': 716, 'ticket-api-6459c8fcf5-5qvj7': 1215, 'ticket-api-5ff598f94-lqshw': 765, 'ticket-api-5ff598f94-n26hc': 304}
+    -13.9초 ENDPOINTS ticket-api-6459c8fcf5-j78ml=true ticket-api-6459c8fcf5-5qvj7=true
+      0.0초 DEPLOY_START
+      5.7초 ENDPOINTS ticket-api-6459c8fcf5-j78ml=true ticket-api-6459c8fcf5-5qvj7=true ticket-api-5ff598f94-lqshw=false
+     16.8초 ENDPOINTS ticket-api-6459c8fcf5-j78ml=true ticket-api-6459c8fcf5-5qvj7=true ticket-api-5ff598f94-lqshw=true
+     17.8초 ENDPOINTS ticket-api-6459c8fcf5-j78ml=false ticket-api-6459c8fcf5-5qvj7=true ticket-api-5ff598f94-lqshw=true
+     23.1초 ENDPOINTS ticket-api-6459c8fcf5-j78ml=false ticket-api-6459c8fcf5-5qvj7=true ticket-api-5ff598f94-lqshw=true ticket-api-5ff598f94-n26hc=false
+     24.9초 ENDPOINTS ticket-api-6459c8fcf5-5qvj7=true ticket-api-5ff598f94-lqshw=true ticket-api-5ff598f94-n26hc=false
+     35.5초 ENDPOINTS ticket-api-6459c8fcf5-5qvj7=true ticket-api-5ff598f94-lqshw=true ticket-api-5ff598f94-n26hc=true
+     36.8초 ENDPOINTS ticket-api-6459c8fcf5-5qvj7=false ticket-api-5ff598f94-lqshw=true ticket-api-5ff598f94-n26hc=true
+     37.2초 DEPLOY_DONE
+     43.2초 ENDPOINTS ticket-api-5ff598f94-lqshw=true ticket-api-5ff598f94-n26hc=true
+     14.8초 포트 열림 ticket-api-5ff598f94-lqshw
+     32.9초 포트 열림 ticket-api-5ff598f94-n26hc
