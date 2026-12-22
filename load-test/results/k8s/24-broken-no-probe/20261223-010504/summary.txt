@@ -1,0 +1,32 @@
+요청 4409  202 2230  실패 2179  (status/k6 오류: {'0/1212': 2179})
+실패한 요청을 보낸 때: 배포 시작 뒤 6.6초 ~ 60.3초
+되돌리기 시작 전 실패 915, 뒤 실패 1264, 마지막 실패는 되돌리기 시작 30.5초 뒤
+유실(202인데 저장 안 됨) 0  중복 저장 0  실패로 보였지만 저장됨 0  db=97770 redis=97770 reserved=2230
+응답한 Pod: {'ticket-api-6f9b4574c9-qmzl9': 698, 'ticket-api-6f9b4574c9-2qlkc': 468, 'ticket-api-6f9b4574c9-g9ww4': 597, 'ticket-api-6f9b4574c9-9q4vj': 467}
+    -13.9초 ENDPOINTS ticket-api-6f9b4574c9-2qlkc=true ticket-api-6f9b4574c9-qmzl9=true
+      0.0초 DEPLOY_START
+      6.6초 ENDPOINTS ticket-api-6f9b4574c9-2qlkc=true ticket-api-6f9b4574c9-qmzl9=true ticket-api-74467ff4df-rbtn9=true
+      7.3초 ENDPOINTS ticket-api-6f9b4574c9-2qlkc=false ticket-api-6f9b4574c9-qmzl9=true ticket-api-74467ff4df-rbtn9=true
+     15.3초 ENDPOINTS ticket-api-6f9b4574c9-2qlkc=false ticket-api-6f9b4574c9-qmzl9=true ticket-api-74467ff4df-rbtn9=true ticket-api-74467ff4df-p67sh=true
+     15.9초 ENDPOINTS ticket-api-6f9b4574c9-2qlkc=false ticket-api-6f9b4574c9-qmzl9=true ticket-api-74467ff4df-rbtn9=false ticket-api-74467ff4df-p67sh=true
+     16.2초 ENDPOINTS ticket-api-6f9b4574c9-qmzl9=true ticket-api-74467ff4df-rbtn9=false ticket-api-74467ff4df-p67sh=true
+     16.5초 ENDPOINTS ticket-api-6f9b4574c9-qmzl9=false ticket-api-74467ff4df-rbtn9=false ticket-api-74467ff4df-p67sh=true
+     17.2초 ENDPOINTS ticket-api-6f9b4574c9-qmzl9=false ticket-api-74467ff4df-rbtn9=true ticket-api-74467ff4df-p67sh=true
+     17.5초 DEPLOY_DONE (배포 성공으로 표시됨)
+     22.8초 ENDPOINTS ticket-api-6f9b4574c9-qmzl9=false ticket-api-74467ff4df-rbtn9=true ticket-api-74467ff4df-p67sh=false
+     24.0초 ENDPOINTS ticket-api-74467ff4df-rbtn9=true ticket-api-74467ff4df-p67sh=false
+     24.4초 ENDPOINTS ticket-api-74467ff4df-rbtn9=false ticket-api-74467ff4df-p67sh=true
+     29.8초 PODS ticket-api-74467ff4df-p67sh 1/1 Running 재시작 1, ticket-api-74467ff4df-rbtn9 0/1 Error 재시작 1,
+     29.8초 ROLLBACK_START
+     30.3초 ENDPOINTS ticket-api-74467ff4df-rbtn9=false ticket-api-74467ff4df-p67sh=false
+     36.1초 ENDPOINTS ticket-api-74467ff4df-rbtn9=false ticket-api-74467ff4df-p67sh=false ticket-api-6f9b4574c9-g9ww4=true
+     37.0초 ENDPOINTS ticket-api-74467ff4df-rbtn9=false ticket-api-74467ff4df-p67sh=false ticket-api-6f9b4574c9-g9ww4=true
+     37.4초 ENDPOINTS ticket-api-74467ff4df-rbtn9=false ticket-api-74467ff4df-p67sh=false ticket-api-6f9b4574c9-g9ww4=true
+     41.6초 ENDPOINTS ticket-api-74467ff4df-rbtn9=false ticket-api-74467ff4df-p67sh=false ticket-api-6f9b4574c9-g9ww4=true ticket-api-6f9b4574c9-9q4vj=true
+     42.9초 ENDPOINTS ticket-api-74467ff4df-rbtn9=false ticket-api-74467ff4df-p67sh=false ticket-api-6f9b4574c9-g9ww4=true ticket-api-6f9b4574c9-9q4vj=true
+     43.5초 ROLLBACK_DONE
+     43.8초 ENDPOINTS ticket-api-74467ff4df-rbtn9=false ticket-api-74467ff4df-p67sh=false ticket-api-6f9b4574c9-g9ww4=true ticket-api-6f9b4574c9-9q4vj=true
+     52.9초 ENDPOINTS ticket-api-74467ff4df-p67sh=false ticket-api-6f9b4574c9-g9ww4=true ticket-api-6f9b4574c9-9q4vj=true
+     61.0초 ENDPOINTS ticket-api-6f9b4574c9-g9ww4=true ticket-api-6f9b4574c9-9q4vj=true
+     53.7초 포트 열림 ticket-api-6f9b4574c9-g9ww4
+     60.4초 포트 열림 ticket-api-6f9b4574c9-9q4vj

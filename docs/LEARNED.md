@@ -4,6 +4,7 @@
 
 | 날짜 | 알게 된 것 | 주제 |
 |---|---|---|
+| 2026-12-23 | 두 버전이 섞이는 동안 데이터가 잘못되는 것을 피하는 방법 | [kubernetes](learned/kubernetes.md) |
 | 2026-12-23 | 종료가 오래 걸리거나 프로세스가 멈추면 | [kubernetes](learned/kubernetes.md) |
 | 2026-12-23 | Pod가 뜰 때와 내려갈 때 요청이 실패하는 이유 | [kubernetes](learned/kubernetes.md) |
 | 2026-12-22 | 서버 2대 이중화와 Kubernetes 비교, 순차 배포 자동화 | [kubernetes](learned/kubernetes.md) |
