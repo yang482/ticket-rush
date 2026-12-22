@@ -1,0 +1,17 @@
+# 배포 서버의 kind 클러스터 (decisions/012)
+# 사용법: kind create cluster --config infra/kind/cluster.yaml --wait 120s
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: ticket-rush
+nodes:
+  - role: control-plane
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+    # 서버의 30080으로 온 요청을 API Service(NodePort 30080)로 보낸다. 부하 발생기의 고정 진입점이다
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 30080
+        protocol: TCP
+  - role: worker
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+  - role: worker
+    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
