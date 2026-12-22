@@ -1,0 +1,17 @@
+요청 3000  202 2979  실패 21  (status/k6 오류: {'0/1212': 21})
+실패한 요청을 보낸 때: 배포 시작 뒤 20.8초 ~ 41.1초
+유실(202인데 저장 안 됨) 0  중복 저장 0  실패로 보였지만 저장됨 0  db=97021 redis=97021 reserved=2979
+응답한 Pod: {'ticket-api-5d6947f797-z2nq8': 1301, 'ticket-api-5d6947f797-52257': 796, 'ticket-api-57d477c46b-28wgt': 680, 'ticket-api-57d477c46b-f8lsn': 202}
+    -13.9초 ENDPOINTS ticket-api-5d6947f797-52257=true ticket-api-5d6947f797-z2nq8=true
+      0.0초 DEPLOY_START
+      7.4초 ENDPOINTS ticket-api-5d6947f797-52257=true ticket-api-5d6947f797-z2nq8=true ticket-api-57d477c46b-28wgt=false
+     19.6초 ENDPOINTS ticket-api-5d6947f797-52257=true ticket-api-5d6947f797-z2nq8=true ticket-api-57d477c46b-28wgt=true
+     21.4초 ENDPOINTS ticket-api-5d6947f797-52257=false ticket-api-5d6947f797-z2nq8=true ticket-api-57d477c46b-28wgt=true
+     23.9초 ENDPOINTS ticket-api-5d6947f797-z2nq8=true ticket-api-57d477c46b-28wgt=true
+     27.4초 ENDPOINTS ticket-api-5d6947f797-z2nq8=true ticket-api-57d477c46b-28wgt=true ticket-api-57d477c46b-f8lsn=false
+     39.6초 ENDPOINTS ticket-api-5d6947f797-z2nq8=true ticket-api-57d477c46b-28wgt=true ticket-api-57d477c46b-f8lsn=true
+     41.3초 ENDPOINTS ticket-api-5d6947f797-z2nq8=false ticket-api-57d477c46b-28wgt=true ticket-api-57d477c46b-f8lsn=true
+     42.4초 DEPLOY_DONE
+     43.3초 ENDPOINTS ticket-api-57d477c46b-28wgt=true ticket-api-57d477c46b-f8lsn=true
+     16.8초 포트 열림 ticket-api-57d477c46b-28wgt
+     37.0초 포트 열림 ticket-api-57d477c46b-f8lsn

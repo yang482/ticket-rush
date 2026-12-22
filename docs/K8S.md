@@ -59,6 +59,6 @@ bash infra/server/deploy.sh
 
 ## 알려진 한계
 
-- readiness probe가 아직 없어 배포 직후 요청이 실패할 수 있다 ([21](experiments/k8s/21-k8s-deploy.md)). 다음 실험에서 다룬다.
+- 배포 중 기존 Pod가 종료되는 순간 요청이 조금 실패한다. readiness probe로 크게 줄었지만 0은 아니다 ([22](experiments/k8s/22-readiness-probe.md)).
 - 노드 3개가 모두 서버 한 대 안의 컨테이너다. Pod 장애만 확인하며, 서버 장애에 견딘다고 말할 수 없다.
 - DB, Redis, Kafka는 각각 하나다.

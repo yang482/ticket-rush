@@ -1,0 +1,15 @@
+요청 3000  202 2519  실패 481  (status/k6 오류: {'0/1212': 481})
+실패한 요청을 보낸 때: 배포 시작 뒤 5.9초 ~ 23.8초
+유실(202인데 저장 안 됨) 0  중복 저장 0  실패로 보였지만 저장됨 0  db=97481 redis=97481 reserved=2519
+응답한 Pod: {'ticket-api-fd6647d67-m2j2n': 432, 'ticket-api-fd6647d67-kq7x7': 630, 'ticket-api-8c7b6cc49-p9wpg': 849, 'ticket-api-8c7b6cc49-v7kvc': 608}
+    -13.9초 ENDPOINTS ticket-api-fd6647d67-m2j2n=true ticket-api-fd6647d67-kq7x7=true
+      0.0초 DEPLOY_START
+      5.9초 ENDPOINTS ticket-api-fd6647d67-m2j2n=true ticket-api-fd6647d67-kq7x7=true ticket-api-8c7b6cc49-p9wpg=true
+      7.4초 ENDPOINTS ticket-api-fd6647d67-m2j2n=false ticket-api-fd6647d67-kq7x7=true ticket-api-8c7b6cc49-p9wpg=true
+      9.6초 ENDPOINTS ticket-api-fd6647d67-kq7x7=true ticket-api-8c7b6cc49-p9wpg=true
+     13.4초 ENDPOINTS ticket-api-fd6647d67-kq7x7=true ticket-api-8c7b6cc49-p9wpg=true ticket-api-8c7b6cc49-v7kvc=true
+     14.0초 ENDPOINTS ticket-api-fd6647d67-kq7x7=false ticket-api-8c7b6cc49-p9wpg=true ticket-api-8c7b6cc49-v7kvc=true
+     15.6초 DEPLOY_DONE
+     16.6초 ENDPOINTS ticket-api-8c7b6cc49-p9wpg=true ticket-api-8c7b6cc49-v7kvc=true
+     15.4초 포트 열림 ticket-api-8c7b6cc49-p9wpg
+     23.9초 포트 열림 ticket-api-8c7b6cc49-v7kvc

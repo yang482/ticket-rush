@@ -1,0 +1,15 @@
+요청 3001  202 2591  실패 410  (status/k6 오류: {'0/1212': 409, '0/1220': 1})
+실패한 요청을 보낸 때: 배포 시작 뒤 6.1초 ~ 23.6초
+유실(202인데 저장 안 됨) 0  중복 저장 0  실패로 보였지만 저장됨 0  db=97409 redis=97409 reserved=2591
+응답한 Pod: {'ticket-api-b5d69d485-rqvcz': 453, 'ticket-api-b5d69d485-szkbj': 712, 'ticket-api-fd6647d67-m2j2n': 814, 'ticket-api-fd6647d67-kq7x7': 612}
+    -13.9초 ENDPOINTS ticket-api-b5d69d485-rqvcz=true ticket-api-b5d69d485-szkbj=true
+      0.0초 DEPLOY_START
+      6.0초 ENDPOINTS ticket-api-b5d69d485-rqvcz=true ticket-api-b5d69d485-szkbj=true ticket-api-fd6647d67-m2j2n=true
+      7.0초 ENDPOINTS ticket-api-b5d69d485-rqvcz=false ticket-api-b5d69d485-szkbj=true ticket-api-fd6647d67-m2j2n=true
+      9.8초 ENDPOINTS ticket-api-b5d69d485-szkbj=true ticket-api-fd6647d67-m2j2n=true
+     13.0초 ENDPOINTS ticket-api-b5d69d485-szkbj=true ticket-api-fd6647d67-m2j2n=true ticket-api-fd6647d67-kq7x7=true
+     13.6초 ENDPOINTS ticket-api-b5d69d485-szkbj=false ticket-api-fd6647d67-m2j2n=true ticket-api-fd6647d67-kq7x7=true
+     14.3초 DEPLOY_DONE
+     15.5초 ENDPOINTS ticket-api-fd6647d67-m2j2n=true ticket-api-fd6647d67-kq7x7=true
+     15.9초 포트 열림 ticket-api-fd6647d67-m2j2n
+     23.7초 포트 열림 ticket-api-fd6647d67-kq7x7

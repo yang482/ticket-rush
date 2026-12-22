@@ -33,7 +33,8 @@
 
 | 실험 | 결과 |
 |---|---|
-| [21. 배포하고 예매 경로 확인](docs/experiments/k8s/21-k8s-deploy.md) | 예매가 DB까지 저장되고 중복은 0. 배포 직후 요청 1건이 실패해 다음 실험에서 다룬다 |
+| [21. 배포하고 예매 경로 확인](docs/experiments/k8s/21-k8s-deploy.md) | 예매가 DB까지 저장되고 중복은 0. 배포 직후 요청 1건이 실패했다 |
+| [22. 부하 중 배포와 readiness probe](docs/experiments/k8s/22-readiness-probe.md) | 배포 중 실패한 요청이 약 3,000건 중 410건에서 21건으로 줄었다. 유실과 중복 저장은 0 |
 
 ## 측정 환경
 

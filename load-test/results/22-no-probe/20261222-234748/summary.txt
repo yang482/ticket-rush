@@ -1,0 +1,15 @@
+요청 3001  202 2692  실패 309  (status/k6 오류: {'0/1212': 308, '0/1000': 1})
+실패한 요청을 보낸 때: 배포 시작 뒤 5.5초 ~ 24.3초
+유실(202인데 저장 안 됨) 0  중복 저장 0  실패로 보였지만 저장됨 0  db=97308 redis=97308 reserved=2692
+응답한 Pod: {'ticket-api-7454b4ff58-dlfvg': 691, 'ticket-api-7454b4ff58-dwczg': 439, 'ticket-api-b5d69d485-rqvcz': 943, 'ticket-api-b5d69d485-szkbj': 619}
+    -13.9초 ENDPOINTS ticket-api-7454b4ff58-dwczg=true ticket-api-7454b4ff58-dlfvg=true
+      0.0초 DEPLOY_START
+      5.4초 ENDPOINTS ticket-api-7454b4ff58-dwczg=true ticket-api-7454b4ff58-dlfvg=true ticket-api-b5d69d485-rqvcz=true
+      6.1초 ENDPOINTS ticket-api-7454b4ff58-dwczg=false ticket-api-7454b4ff58-dlfvg=true ticket-api-b5d69d485-rqvcz=true
+      8.9초 ENDPOINTS ticket-api-7454b4ff58-dlfvg=true ticket-api-b5d69d485-rqvcz=true
+     12.6초 ENDPOINTS ticket-api-7454b4ff58-dlfvg=true ticket-api-b5d69d485-rqvcz=true ticket-api-b5d69d485-szkbj=true
+     13.5초 ENDPOINTS ticket-api-7454b4ff58-dlfvg=false ticket-api-b5d69d485-rqvcz=true ticket-api-b5d69d485-szkbj=true
+     13.7초 DEPLOY_DONE
+     15.3초 ENDPOINTS ticket-api-b5d69d485-rqvcz=true ticket-api-b5d69d485-szkbj=true
+     15.1초 포트 열림 ticket-api-b5d69d485-rqvcz
+     24.5초 포트 열림 ticket-api-b5d69d485-szkbj
