@@ -1,11 +1,11 @@
 # run.sh가 배포 서버의 bash로 보내 실행한다. 재고 초기화 -> 상태 기록 -> 배포 -> 저장 확인
 # 앞에 ACTION, SECONDS_TOTAL, STOCK이 붙어서 온다
-cd ~/ticket-rush
+cd "${SERVER_REPO:-$HOME/ticket-rush}"
 dc() { docker compose -f compose.yaml -f infra/server/compose.yaml exec -T "$@" </dev/null; }
 db() { dc postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "$1"' sh "$1"; }
 k() { kubectl -n ticket-rush "$@"; }
 say() { echo "$EPOCHREALTIME $*"; }
-trap 'kill $(jobs -p) 2>/dev/null' EXIT
+trap 'kill $(jobs -p) 2>/dev/null; [[ -z "${copy:-}" ]] || rm -rf "$copy"' EXIT
 
 db "TRUNCATE TABLE reservation RESTART IDENTITY" > /dev/null
 db "UPDATE event SET total_quantity = $STOCK, remaining_quantity = $STOCK WHERE id = 1" > /dev/null
@@ -47,6 +47,22 @@ if [[ "$ACTION" == broken ]]; then
   say ROLLBACK_START
   k rollout undo deployment/ticket-api > /dev/null
   k rollout status deployment/ticket-api --timeout=120s > /dev/null && say ROLLBACK_DONE || say ROLLBACK_FAILED
+fi
+if [[ "$ACTION" == deploy-broken-* ]]; then
+  # 시작하다 죽는 버전을 deploy.sh로 배포한다. 되돌리기까지 deploy.sh가 스스로 하는지 본다
+  target=${ACTION#deploy-broken-} # api 또는 consumer
+  copy=$(mktemp -d); cp -a . "$copy/repo"
+  sed -i 's|^\( *\)image: ticket-rush:dev.*|&\n\1args: ["--reservation.strategy=wrong-name"]|' "$copy/repo/infra/k8s/$target.yaml"
+  # 새 커밋으로 만들어 이미지 태그를 바꾼다. 그래야 API와 컨슈머가 모두 새 버전으로 배포된다
+  git -C "$copy/repo" -c user.name=test -c user.email=test@example.invalid commit -qam "broken $target"
+  say "BEFORE $(k get deploy -o jsonpath='{range .items[*]}{.metadata.name}={.spec.template.spec.containers[0].image} {end}')"
+  say DEPLOY_START
+  bash "$copy/repo/infra/server/deploy.sh" < /dev/null 2>&1 | while read -r line; do say "DEPLOY_LOG $line"; done
+  code=${PIPESTATUS[0]}
+  say "DEPLOY_EXIT $code"
+  rm -rf "$copy"
+  say "PODS $(k get pods --no-headers | awk '{printf "%s %s %s 재시작 %s, ", $1, $2, $3, $4}')"
+  k get deploy -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.spec.template.spec.containers[0].image}{" "}{.spec.template.spec.containers[0].args}{"\n"}{end}' | while read -r l; do say "IMAGE $l"; done
 fi
 while (( SECONDS < SECONDS_TOTAL )); do sleep 1; done
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 배포 서버에서 현재 커밋을 빌드해 kind에 배포한다 (decisions/012)
+# 배포 서버에서 현재 커밋을 빌드해 kind에 배포한다. 실패하면 이전 버전으로 되돌린다 (decisions/012)
 # 먼저 클러스터(infra/kind/cluster.yaml)와 Compose(infra/server/compose.yaml)를 띄운다.
 # 사용법: bash infra/server/deploy.sh
 set -euo pipefail
@@ -25,9 +25,37 @@ k create secret generic ticket-rush-db --dry-run=client -o yaml --from-env-file=
   echo "SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}"
   echo "SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD}"
 ) | k apply -f -
+apps=(ticket-api ticket-consumer)
+revision() { k get deployment "$1" -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}' 2>/dev/null || true; }
+before=(); for app in "${apps[@]}"; do before+=("$(revision "$app")"); done
 kubectl kustomize infra/k8s | sed "s|image: ticket-rush:dev|image: ${image}|" | k apply -f -
-k rollout status deployment/ticket-api --timeout=180s
-k rollout status deployment/ticket-consumer --timeout=180s
+
+# 하나라도 실패하면 둘 다 되돌린다. API와 컨슈머의 버전이 섞이지 않게 한다
+# 되돌리는 것은 Deployment뿐이다. ConfigMap, Secret, 저장된 데이터는 되돌리지 않는다
+rollback() {
+  echo "== 배포 실패. 이전 버전으로 되돌립니다" >&2
+  k get pods >&2
+  local i
+  for i in "${!apps[@]}"; do
+    # 이번에 바뀌지 않은 것까지 되돌리면 더 옛날 버전으로 가므로, 배포 전 번호와 다를 때만 되돌린다
+    if [[ -z "${before[i]}" ]]; then echo "${apps[i]}: 이전 버전이 없어 되돌리지 못했습니다" >&2
+    elif [[ "$(revision "${apps[i]}")" != "${before[i]}" ]]; then k rollout undo "deployment/${apps[i]}" --to-revision="${before[i]}"; fi
+  done
+  # 되돌린 직후에는 방금의 실패 표시가 남아 있을 수 있어 몇 번 다시 확인한다
+  local app try ok
+  for app in "${apps[@]}"; do
+    ok=0
+    for try in 1 2 3 4 5; do
+      if k rollout status "deployment/${app}" --timeout=180s 2>/dev/null; then ok=1; break; fi
+      sleep 2
+    done
+    if (( ! ok )); then echo "== ${app}: 되돌린 뒤에도 정상이 아닙니다. 직접 확인하세요" >&2; exit 2; fi
+  done
+  echo "== 이전 버전으로 되돌렸습니다. 새 버전은 배포되지 않았습니다" >&2
+  exit 1
+}
+# 실패를 먼저 알아채는 것은 progressDeadlineSeconds(60초)이고, 180초는 그마저 동작하지 않을 때의 상한이다
+for app in "${apps[@]}"; do k rollout status "deployment/${app}" --timeout=180s || rollback; done
 
 echo "== 응답 확인"
 for _ in $(seq 60); do
