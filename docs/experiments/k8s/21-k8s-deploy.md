@@ -62,7 +62,7 @@
 - [Kubernetes 기본 용어: 클러스터, 노드, Pod, Service](../../learned/kubernetes.md)
 - [매니페스트(YAML)는 누가 읽고, 설정은 어떻게 앱까지 가나](../../learned/kubernetes.md)
 - [어느 클러스터에 들어가고, 안에서는 무엇으로 구분하나](../../learned/kubernetes.md)
-- [서버 2대 이중화와 Kubernetes 비교, 순차 배포 자동화](../../learned/kubernetes.md)
+- [서버 2대 이중화와 Kubernetes 비교, 순차 배포 자동화](../../learned/zero-downtime.md)
 
 ## 다음 할 일 (AI 권고, 수행 여부는 직접 결정)
 

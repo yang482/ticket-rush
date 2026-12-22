@@ -56,7 +56,7 @@
 
 ## 새로 알게 된 것
 
-- [Pod가 뜰 때와 내려갈 때 요청이 실패하는 이유](../../learned/kubernetes.md)
+- [Pod가 뜰 때와 내려갈 때 요청이 실패하는 이유](../../learned/zero-downtime.md)
 
 ## 다음 할 일 (AI 권고, 수행 여부는 직접 결정)
 
