@@ -1,5 +1,48 @@
 # 새로 알게 된 것: Kubernetes
 
+## 어느 클러스터에 들어가고, 안에서는 무엇으로 구분하나
+
+2026-12-22 · 관련: `infra/k8s/kustomization.yaml`, `infra/k8s/api.yaml`, `infra/server/deploy.sh`
+
+어느 클러스터로 갈지는 YAML이 아니라 `kubectl`로 보낼 때 정한다(`--context kind-ticket-rush`). 클러스터 안에서는 네임스페이스로 묶고, 라벨과 이름으로 연결한다.
+
+| 구분 | 역할 | 이 프로젝트 |
+|---|---|---|
+| 컨텍스트 | 어느 클러스터로 보낼지 | `kind-ticket-rush` |
+| 네임스페이스 | 클러스터 안의 폴더 같은 구분 | `ticket-rush` |
+| 라벨 | Service가 자기 Pod를 찾는 표시 | `app: ticket-api` |
+| 이름 | Pod가 설정을 찾는 방법 | `ticket-rush-config` |
+
+헷갈렸던 것:
+
+- **`infra/k8s/`는 클러스터를 만드는 파일이 아니다.** 클러스터는 `infra/kind/cluster.yaml`을 `kind`가 읽어 만든다. `infra/k8s/`는 이미 있는 클러스터 안에 앱을 띄운다.
+- **네임스페이스는 YAML마다 적혀 있지 않다.** `kustomization.yaml` 한 곳에만 있고, `kubectl kustomize`가 파일들을 합치면서 각각에 넣어 준다.
+- **파일 하나만 `kubectl apply -f`로 직접 보내면 이 과정을 거치지 않는다.** `-n ticket-rush`를 붙이지 않으면 기본 설정에서는 `default` 네임스페이스에 들어간다.
+
+## 매니페스트(YAML)는 누가 읽고, 설정은 어떻게 앱까지 가나
+
+2026-12-22 · 관련: `infra/k8s/config.yaml`, `infra/k8s/api.yaml`, `infra/server/deploy.sh`
+
+`kubectl`이 파일을 읽어 클러스터에 보내고, Pod를 띄우고 유지하는 것은 클러스터가 한다. Docker로 전달하는 것이 아니다.
+
+```
+YAML ─ kubectl apply ─▶ 클러스터(API 서버)가 받아 저장 ─▶ 저장된 상태가 되도록 Pod를 띄우고 유지
+```
+
+- 배포가 끝나면 YAML 파일이나 `kubectl`이 없어도 앱은 계속 돈다. Pod가 죽으면 클러스터가 저장해 둔 내용을 보고 다시 띄운다.
+- 이 프로젝트에서 Docker가 하는 일은 이미지 빌드와, kind의 노드 역할을 하는 컨테이너 실행이다.
+
+설정값이 앱까지 가는 길:
+
+1. `config.yaml`(ConfigMap)은 값에 이름을 붙여 저장만 한다.
+2. `api.yaml`의 `envFrom`이 그 이름을 찾아, Pod를 띄울 때 환경 변수로 넣는다. Compose의 `environment:`와 역할이 같다.
+3. Spring이 `SPRING_DATA_REDIS_HOST`를 `spring.data.redis.host`로 읽는다. 환경 변수가 `application.yaml`보다 우선해 `localhost`를 덮어쓴다.
+
+헷갈렸던 것:
+
+- **YAML의 `kind:`와 도구 kind는 다르다.** `kind: ConfigMap`은 무엇을 만드는지 적는 "종류"이고, 도구 kind는 Kubernetes IN Docker의 줄임말이다.
+- **ConfigMap만 고쳐 다시 보내도 떠 있는 Pod의 환경 변수는 바뀌지 않는다.** Pod를 다시 띄워야 새 값을 읽는다.
+
 ## Kubernetes 기본 용어: 클러스터, 노드, Pod, Service
 
 2026-12-22 · 관련: `docs/decisions/012-k8s-environment.md`

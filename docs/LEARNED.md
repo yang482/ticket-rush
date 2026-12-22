@@ -4,6 +4,8 @@
 
 | 날짜 | 알게 된 것 | 주제 |
 |---|---|---|
+| 2026-12-22 | 어느 클러스터에 들어가고, 안에서는 무엇으로 구분하나 | [kubernetes](learned/kubernetes.md) |
+| 2026-12-22 | 매니페스트(YAML)는 누가 읽고, 설정은 어떻게 앱까지 가나 | [kubernetes](learned/kubernetes.md) |
 | 2026-12-22 | Kubernetes 기본 용어: 클러스터, 노드, Pod, Service | [kubernetes](learned/kubernetes.md) |
 | 2026-12-18 | `ON CONFLICT`가 없는 DB에서 중복 저장 막기 | [database](learned/database.md) |
 | 2026-12-18 | 강제 종료 뒤 컨슈머가 45초 동안 멈추는 이유 | [kafka](learned/kafka.md) |
