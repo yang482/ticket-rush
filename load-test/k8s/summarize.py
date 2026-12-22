@@ -48,6 +48,11 @@ print(f"요청 {len(reqs)}  202 {len(ok)}  실패 {len(fail)}  "
 if fail:
     s = sorted(r["end"] - r["ms"] / 1000 - t0 for r in fail.values())
     print(f"실패한 요청을 보낸 때: 배포 시작 뒤 {s[0]:.1f}초 ~ {s[-1]:.1f}초")
+    back = next((t for t, e in events if e == "ROLLBACK_START"), None)
+    if back:
+        late = [t for t in s if t > back - t0]
+        print(f"되돌리기 시작 전 실패 {len(s) - len(late)}, 뒤 실패 {len(late)}"
+              + (f", 마지막 실패는 되돌리기 시작 {late[-1] - (back - t0):.1f}초 뒤" if late else ""))
 print(f"유실(202인데 저장 안 됨) {len(ok - set(saved))}  중복 저장 {len(saved) - len(set(saved))}  "
       f"실패로 보였지만 저장됨 {len(set(fail) & set(saved))}  {stock}")
 print(f"응답한 Pod: {dict(collections.Counter(r['pod'] or '기록 없음' for i, r in reqs.items() if i in ok))}")

@@ -37,6 +37,17 @@ if [[ "$ACTION" == restart ]]; then
   k rollout restart deployment/ticket-api > /dev/null
   k rollout status deployment/ticket-api --timeout=120s > /dev/null && say DEPLOY_DONE || say DEPLOY_FAILED
 fi
+if [[ "$ACTION" == broken ]]; then
+  # 설정 오타로 앱이 시작하다 종료되는 버전을 배포하고, 30초 뒤 이전 버전으로 되돌린다
+  say DEPLOY_START; started=$SECONDS
+  k set env deployment/ticket-api RESERVATION_STRATEGY=wrong-name > /dev/null
+  k rollout status deployment/ticket-api --timeout=28s > /dev/null 2>&1 && say "DEPLOY_DONE (배포 성공으로 표시됨)" || say "DEPLOY_NOT_DONE (28초 안에 끝나지 않음)"
+  while (( SECONDS < started + 30 )); do sleep 0.2; done
+  say "PODS $(k get pods -l app=ticket-api --no-headers | awk '{printf "%s %s %s 재시작 %s, ", $1, $2, $3, $4}')"
+  say ROLLBACK_START
+  k rollout undo deployment/ticket-api > /dev/null
+  k rollout status deployment/ticket-api --timeout=120s > /dev/null && say ROLLBACK_DONE || say ROLLBACK_FAILED
+fi
 while (( SECONDS < SECONDS_TOTAL )); do sleep 1; done
 
 # 접수된 예매가 모두 저장될 때까지 기다린다 (최대 30초)
