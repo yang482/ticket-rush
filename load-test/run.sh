@@ -42,7 +42,7 @@ consumers() {
 }
 
 # 결과는 실험 이름/실행 시각 폴더에 모은다
-out="load-test/results/${label}/$(date +%Y%m%d-%H%M%S)"
+out="load-test/results/redis-kafka/${label}/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$out"
 
 db() {

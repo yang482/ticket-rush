@@ -8,7 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 label=$1; : "${BASE_URL:?}" "${REMOTE:?}"
 ACTION=${ACTION:-restart}
-out="load-test/results/${label}/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$out"
+out="load-test/results/k8s/${label}/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$out"
 
 { echo "ACTION=$ACTION SECONDS_TOTAL=72 STOCK=100000"; cat load-test/k8s/server.sh; } | "$REMOTE" > "$out/server.log" &
 remote=$!
