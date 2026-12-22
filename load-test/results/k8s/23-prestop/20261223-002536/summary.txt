@@ -1,0 +1,16 @@
+요청 3000  202 3000  실패 0  (status/k6 오류: {})
+유실(202인데 저장 안 됨) 0  중복 저장 0  실패로 보였지만 저장됨 0  db=97000 redis=97000 reserved=3000
+응답한 Pod: {'ticket-api-889fd7849-kmctv': 1226, 'ticket-api-889fd7849-nhn9r': 746, 'ticket-api-6459c8fcf5-j78ml': 746, 'ticket-api-6459c8fcf5-5qvj7': 282}
+    -13.9초 ENDPOINTS ticket-api-889fd7849-nhn9r=true ticket-api-889fd7849-kmctv=true
+      0.0초 DEPLOY_START
+      6.4초 ENDPOINTS ticket-api-889fd7849-nhn9r=true ticket-api-889fd7849-kmctv=true ticket-api-6459c8fcf5-j78ml=false
+     17.5초 ENDPOINTS ticket-api-889fd7849-nhn9r=true ticket-api-889fd7849-kmctv=true ticket-api-6459c8fcf5-j78ml=true
+     18.5초 ENDPOINTS ticket-api-889fd7849-nhn9r=false ticket-api-889fd7849-kmctv=true ticket-api-6459c8fcf5-j78ml=true
+     25.5초 ENDPOINTS ticket-api-889fd7849-kmctv=true ticket-api-6459c8fcf5-j78ml=true
+     25.7초 ENDPOINTS ticket-api-889fd7849-kmctv=true ticket-api-6459c8fcf5-j78ml=true ticket-api-6459c8fcf5-5qvj7=false
+     36.9초 ENDPOINTS ticket-api-889fd7849-kmctv=true ticket-api-6459c8fcf5-j78ml=true ticket-api-6459c8fcf5-5qvj7=true
+     38.1초 ENDPOINTS ticket-api-889fd7849-kmctv=false ticket-api-6459c8fcf5-j78ml=true ticket-api-6459c8fcf5-5qvj7=true
+     38.6초 DEPLOY_DONE
+     45.1초 ENDPOINTS ticket-api-6459c8fcf5-j78ml=true ticket-api-6459c8fcf5-5qvj7=true
+     15.5초 포트 열림 ticket-api-6459c8fcf5-j78ml
+     35.5초 포트 열림 ticket-api-6459c8fcf5-5qvj7
