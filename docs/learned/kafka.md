@@ -2,7 +2,7 @@
 
 ## 강제 종료 뒤 컨슈머가 45초 동안 멈추는 이유
 
-2026-12-18 · 관련: `docs/experiments/18-consumer-kill.md`, `docs/decisions/010-consumer-failure.md`
+2026-12-18 · 관련: `docs/experiments/redis-kafka/18-consumer-kill.md`, `docs/decisions/010-consumer-failure.md`
 
 18에서 컨슈머를 `kill -9`로 죽이고 10초 뒤 다시 띄웠다. 프로세스는 5~7초 만에 떴지만, 파티션은 종료 약 45초 뒤에야 받았다.
 

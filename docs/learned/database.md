@@ -2,7 +2,7 @@
 
 ## `ON CONFLICT`가 없는 DB에서 중복 저장 막기
 
-2026-12-18 · 관련: `docs/experiments/18-consumer-kill.md`, `BatchReservationSaver`, `ReservationSaver`
+2026-12-18 · 관련: `docs/experiments/redis-kafka/18-consumer-kill.md`, `BatchReservationSaver`, `ReservationSaver`
 
 Kafka는 같은 메시지를 다시 보낼 수 있다(최소 한 번 전달). 18에서 컨슈머가 저장 후 오프셋 커밋 전에 죽어 40건을 다시 받았고, Postgres의 `INSERT ... ON CONFLICT DO NOTHING`이 건너뛰었다. 이 기능이 없는 DB라면 다음 방법이 있다.
 
@@ -18,7 +18,7 @@ Kafka는 같은 메시지를 다시 보낼 수 있다(최소 한 번 전달). 18
 
 ## 컨슈머 저장 속도를 더 높이는 방법 (이론, 측정 안 함)
 
-2026-12-18 · 관련: `docs/experiments/16-kafka-batch.md`, `17-kafka-batch500-live.md`
+2026-12-18 · 관련: `docs/experiments/redis-kafka/16-kafka-batch.md`, `17-kafka-batch500-live.md`
 
 16에서 배치 하나의 비용은 "고정 약 1.1ms + 건당 약 0.01ms"였다. 배치 2000에서는 건당 비용(INSERT 한 행)이 대부분이라, 배치를 더 키워도 초당 약 10만 건 근처에서 멈출 것으로 봤다. 그 위로 가려면 비용의 종류별로 다른 방법이 필요하다. 아래는 측정하지 않은 이론 정리다.
 
@@ -35,7 +35,7 @@ Kafka는 같은 메시지를 다시 보낼 수 있다(최소 한 번 전달). 18
 
 ## 비동기 DB 드라이버(R2DBC)는 DB 안의 잠금을 줄이지 않는다
 
-2026-12-18 · 관련: `docs/experiments/12-redis-lua-stock100k.md`, `13-kafka-stock100k.md`
+2026-12-18 · 관련: `docs/experiments/redis-kafka/12-redis-lua-stock100k.md`, `13-kafka-stock100k.md`
 
 - R2DBC는 DB 응답을 기다리는 동안 애플리케이션 스레드를 붙잡지 않는 드라이버다. 개선되는 것은 **앱 쪽의 대기 방식**이다. 적은 스레드로 많은 요청을 동시에 처리할 수 있다.
 - 병목이 **DB 안**에 있으면 효과가 없다. 12·13에서 추정한 병목은 모든 저장이 같은 공연 행을 UPDATE하고, Postgres가 그 행을 커밋까지 잠가 한 줄로 처리되는 것이다. 드라이버가 비동기여도 잠금은 그대로라 저장 속도(초당 약 1,000건)는 비슷했을 것이다(추정, 측정 안 함).
