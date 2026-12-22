@@ -1,0 +1,15 @@
+# 배포 서버에서만 겹쳐 쓰는 설정 (decisions/012)
+# DB, Redis, Kafka를 kind의 Docker 네트워크에도 연결해, Pod가 서비스 이름(postgres, redis, kafka)으로 접속한다.
+# kind 네트워크는 클러스터를 만들 때 생기므로 클러스터를 먼저 만든다.
+# 사용법: docker compose -f compose.yaml -f infra/server/compose.yaml up -d --wait
+services:
+  postgres:
+    networks: [default, kind]
+  redis:
+    networks: [default, kind]
+  kafka:
+    networks: [default, kind]
+
+networks:
+  kind:
+    external: true

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 방식 확인 -> 워밍업 -> 재고 초기화 -> 부하 -> 정합성 확인
-# 측정 절차는 docs/experiments/README.md
+# 측정 절차는 docs/experiments/redis-kafka/README.md
 # 사용법: PEAK_RPS=500 bash load-test/run.sh 01-no-lock
 #   재고를 바꾸려면 STOCK=100000 (기본 1000)
 #   kafka 방식에서 BACKLOG=1이면 판매 중 컨슈머를 멈춰 두고, 끝난 뒤 쌓인 메시지를 처리하는 속도를 잰다 (decisions/009)
