@@ -36,6 +36,8 @@
 | [21. 배포하고 예매 경로 확인](docs/experiments/k8s/21-k8s-deploy.md) | 예매가 DB까지 저장되고 중복은 0. 배포 직후 요청 1건이 실패했다 |
 | [22. 부하 중 배포와 readiness probe](docs/experiments/k8s/22-readiness-probe.md) | 배포 중 실패한 요청이 약 3,000건 중 410건에서 21건으로 줄었다. 유실과 중복 저장은 0 |
 | [23. 종료를 늦춰 남은 실패 없애기](docs/experiments/k8s/23-prestop.md) | `preStop`으로 5초 늦추자 배포 중 실패가 0건이 됐다 (3회, 약 9,000건) |
+| [24. 뜨지 못하는 버전 배포와 롤백](docs/experiments/k8s/24-broken-rollout.md) | readiness probe가 있으면 실패 0건, 없으면 27~37초 동안 예매가 멈췄다. 되돌리기는 2~3초 |
+| [25. 배포 실패를 알아채고 자동으로 되돌리기](docs/experiments/k8s/25-auto-rollback.md) | 약 1분 만에 알아채고 API와 컨슈머를 모두 되돌렸다. 그동안 실패한 예매는 0건 |
 
 ## 측정 환경
 

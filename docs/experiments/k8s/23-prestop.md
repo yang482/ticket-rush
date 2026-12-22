@@ -55,8 +55,8 @@
 
 ## 새로 알게 된 것
 
-- [Pod가 뜰 때와 내려갈 때 요청이 실패하는 이유](../../learned/kubernetes.md) (`preStop` 확인 결과를 보탬)
-- [종료가 오래 걸리거나 프로세스가 멈추면](../../learned/kubernetes.md)
+- [Pod가 뜰 때와 내려갈 때 요청이 실패하는 이유](../../learned/zero-downtime.md) (`preStop` 확인 결과를 보탬)
+- [종료가 오래 걸리거나 프로세스가 멈추면](../../learned/zero-downtime.md)
 
 ## 다음 할 일 (AI 권고, 수행 여부는 직접 결정)
 

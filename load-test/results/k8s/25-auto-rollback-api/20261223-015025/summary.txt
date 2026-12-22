@@ -1,0 +1,46 @@
+요청 9501  202 9501  실패 0  (status/k6 오류: {})
+유실(202인데 저장 안 됨) 0  중복 저장 0  실패로 보였지만 저장됨 0  db=90499 redis=90499 reserved=9501
+응답한 Pod: {'ticket-api-77cff46d66-c4rdw': 4771, 'ticket-api-77cff46d66-rxlcq': 4730}
+    -14.1초 ENDPOINTS ticket-api-77cff46d66-c4rdw=true ticket-api-77cff46d66-rxlcq=true
+     -0.0초 BEFORE ticket-api=ticket-rush:cb22d49-dirty ticket-consumer=ticket-rush:cb22d49-dirty
+      0.0초 DEPLOY_START
+      0.0초 DEPLOY_LOG == 빌드: ticket-rush:235af2c
+     11.3초 DEPLOY_LOG sha256:a857fceaafc5fbf94c06c3f01c9f9c091ab646f1e3812553b747d6aff078b1c0
+     12.0초 DEPLOY_LOG Image: "ticket-rush:235af2c" with ID "sha256:a857fceaafc5fbf94c06c3f01c9f9c091ab646f1e3812553b747d6aff078b1c0" not yet present on node "ticket-rush-control-plane", loading...
+     12.2초 DEPLOY_LOG Image: "ticket-rush:235af2c" with ID "sha256:a857fceaafc5fbf94c06c3f01c9f9c091ab646f1e3812553b747d6aff078b1c0" not yet present on node "ticket-rush-worker2", loading...
+     12.4초 DEPLOY_LOG Image: "ticket-rush:235af2c" with ID "sha256:a857fceaafc5fbf94c06c3f01c9f9c091ab646f1e3812553b747d6aff078b1c0" not yet present on node "ticket-rush-worker", loading...
+     51.6초 DEPLOY_LOG == 배포
+     52.3초 DEPLOY_LOG namespace/ticket-rush unchanged
+     52.5초 DEPLOY_LOG secret/ticket-rush-db unchanged
+     53.0초 DEPLOY_LOG namespace/ticket-rush unchanged
+     53.1초 DEPLOY_LOG configmap/ticket-rush-config unchanged
+     53.2초 DEPLOY_LOG service/ticket-api unchanged
+     53.3초 DEPLOY_LOG deployment.apps/ticket-api configured
+     53.9초 DEPLOY_LOG deployment.apps/ticket-consumer configured
+     54.5초 DEPLOY_LOG Waiting for deployment "ticket-api" rollout to finish: 0 out of 2 new replicas have been updated...
+     55.3초 DEPLOY_LOG Waiting for deployment "ticket-api" rollout to finish: 1 out of 2 new replicas have been updated...
+     60.1초 ENDPOINTS ticket-api-77cff46d66-c4rdw=true ticket-api-77cff46d66-rxlcq=true ticket-api-6dc55dfd85-nv9vj=false
+    115.1초 DEPLOY_LOG error: deployment "ticket-api" exceeded its progress deadline
+    115.1초 DEPLOY_LOG == 배포 실패. 이전 버전으로 되돌립니다
+    115.3초 DEPLOY_LOG NAME READY STATUS RESTARTS AGE
+    115.3초 DEPLOY_LOG ticket-api-6dc55dfd85-nv9vj 0/1 Error 2 (34s ago) 62s
+    115.3초 DEPLOY_LOG ticket-api-77cff46d66-c4rdw 1/1 Running 0 8m5s
+    115.3초 DEPLOY_LOG ticket-api-77cff46d66-rxlcq 1/1 Running 0 7m51s
+    115.3초 DEPLOY_LOG ticket-consumer-f8d786fd9-md4tm 1/1 Running 0 62s
+    115.5초 DEPLOY_LOG Warning: resource deployments/ticket-api was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+    115.7초 DEPLOY_LOG deployment.apps/ticket-api rolled back
+    116.2초 DEPLOY_LOG Warning: resource deployments/ticket-consumer was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+    117.4초 ENDPOINTS ticket-api-77cff46d66-c4rdw=true ticket-api-77cff46d66-rxlcq=true ticket-api-6dc55dfd85-nv9vj=false
+    117.4초 DEPLOY_LOG deployment.apps/ticket-consumer rolled back
+    118.3초 DEPLOY_LOG deployment "ticket-api" successfully rolled out
+    118.5초 ENDPOINTS ticket-api-77cff46d66-c4rdw=true ticket-api-77cff46d66-rxlcq=true
+    118.6초 DEPLOY_LOG Waiting for deployment spec update to be observed...
+    119.4초 DEPLOY_LOG Waiting for deployment "ticket-consumer" rollout to finish: 0 out of 1 new replicas have been updated...
+    120.1초 DEPLOY_LOG Waiting for deployment "ticket-consumer" rollout to finish: 1 old replicas are pending termination...
+    134.9초 DEPLOY_LOG Waiting for deployment "ticket-consumer" rollout to finish: 1 old replicas are pending termination...
+    136.7초 DEPLOY_LOG deployment "ticket-consumer" successfully rolled out
+    136.7초 DEPLOY_LOG == 이전 버전으로 되돌렸습니다. 새 버전은 배포되지 않았습니다
+    136.7초 DEPLOY_EXIT 1
+    137.0초 PODS ticket-api-77cff46d66-c4rdw 1/1 Running 재시작 0, ticket-api-77cff46d66-rxlcq 1/1 Running 재시작 0, ticket-consumer-5fc68dbb74-jddmj 1/1 Running 재시작 0, ticket-consumer-f8d786fd9-md4tm 1/1 Terminating 재시작 0,
+    137.2초 IMAGE ticket-api ticket-rush:cb22d49-dirty
+    137.2초 IMAGE ticket-consumer ticket-rush:cb22d49-dirty

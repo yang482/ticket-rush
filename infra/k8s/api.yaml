@@ -4,6 +4,8 @@ metadata:
   name: ticket-api
 spec:
   replicas: 2
+  # 새 Pod가 60초 안에 준비되지 않으면 배포 실패로 표시한다. 기본값은 600초다 (실험 24)
+  progressDeadlineSeconds: 60
   selector:
     matchLabels:
       app: ticket-api

@@ -5,6 +5,8 @@ metadata:
   name: ticket-consumer
 spec:
   replicas: 1 # 파티션이 1개라 늘려도 하나만 일한다
+  # 새 Pod가 60초 안에 준비되지 않으면 배포 실패로 표시한다. 기본값은 600초다 (실험 24)
+  progressDeadlineSeconds: 60
   selector:
     matchLabels:
       app: ticket-consumer
@@ -21,6 +23,12 @@ spec:
                 name: ticket-rush-config
             - secretRef:
                 name: ticket-rush-db
+          # 요청은 받지 않지만, 깨진 버전이 기존 컨슈머를 밀어내지 않게 한다 (실험 25)
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            periodSeconds: 2
           resources:
             requests:
               cpu: 250m

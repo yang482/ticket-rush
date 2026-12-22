@@ -4,9 +4,11 @@
 
 | 날짜 | 알게 된 것 | 주제 |
 |---|---|---|
-| 2026-12-23 | 종료가 오래 걸리거나 프로세스가 멈추면 | [kubernetes](learned/kubernetes.md) |
-| 2026-12-23 | Pod가 뜰 때와 내려갈 때 요청이 실패하는 이유 | [kubernetes](learned/kubernetes.md) |
-| 2026-12-22 | 서버 2대 이중화와 Kubernetes 비교, 순차 배포 자동화 | [kubernetes](learned/kubernetes.md) |
+| 2026-12-23 | 무중단을 위해 앱이 해야 하는 일 | [zero-downtime](learned/zero-downtime.md) |
+| 2026-12-23 | 두 버전이 섞이는 동안 데이터가 잘못되는 것을 피하는 방법 | [zero-downtime](learned/zero-downtime.md) |
+| 2026-12-23 | 종료가 오래 걸리거나 프로세스가 멈추면 | [zero-downtime](learned/zero-downtime.md) |
+| 2026-12-23 | Pod가 뜰 때와 내려갈 때 요청이 실패하는 이유 | [zero-downtime](learned/zero-downtime.md) |
+| 2026-12-22 | 서버 2대 이중화와 Kubernetes 비교, 순차 배포 자동화 | [zero-downtime](learned/zero-downtime.md) |
 | 2026-12-22 | 어느 클러스터에 들어가고, 안에서는 무엇으로 구분하나 | [kubernetes](learned/kubernetes.md) |
 | 2026-12-22 | 매니페스트(YAML)는 누가 읽고, 설정은 어떻게 앱까지 가나 | [kubernetes](learned/kubernetes.md) |
 | 2026-12-22 | Kubernetes 기본 용어: 클러스터, 노드, Pod, Service | [kubernetes](learned/kubernetes.md) |
