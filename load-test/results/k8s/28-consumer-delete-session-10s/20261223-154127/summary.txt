@@ -1,0 +1,27 @@
+요청 3001  202 3001  실패 0  (status/k6 오류: {})
+유실(202인데 저장 안 됨) 0  중복 저장 0  실패로 보였지만 저장됨 0  db=96999 redis=96999 reserved=3001
+응답한 Pod: {'기록 없음': 3001}
+저장 공백 13.9초 (0.3초 ~ 14.2초)  응답부터 저장까지 최대 14.3초  1초 넘게 늦은 예매 673건, 밀린 것을 다 저장한 때 14.3초
+    -17.3초 ENDPOINTS ticket-api-598b66f954-xtvsg=true ticket-api-598b66f954-vktn4=true
+     -0.8초 POD ticket-consumer-56d6d4986f-wqj8n 준비=true 재시작=0
+      0.0초 FAULT_START consumer-delete ticket-consumer-56d6d4986f-wqj8n
+      0.2초 POD ticket-consumer-56d6d4986f-wqj8n 준비=true 재시작=0
+      0.4초 POD ticket-consumer-56d6d4986f-cx6xr 준비= 재시작=
+      1.1초 POD ticket-consumer-56d6d4986f-wqj8n 준비=true 재시작=0
+      1.2초 POD ticket-consumer-56d6d4986f-cx6xr 준비= 재시작=
+      2.2초 POD ticket-consumer-56d6d4986f-cx6xr 준비=false 재시작=0
+      2.4초 POD ticket-consumer-56d6d4986f-wqj8n 준비=false 재시작=0
+      3.2초 POD ticket-consumer-56d6d4986f-wqj8n 준비=false 재시작=0
+      3.8초 POD ticket-consumer-56d6d4986f-wqj8n 준비=false 재시작=0
+      5.0초 POD ticket-consumer-56d6d4986f-cx6xr 준비=false 재시작=0
+      5.7초 POD ticket-consumer-56d6d4986f-cx6xr 준비=false 재시작=0
+      7.3초 POD ticket-consumer-56d6d4986f-cx6xr 준비=false 재시작=0
+     13.8초 CONSUMER Started TicketRushApplication in 7.851 seconds (process running for 8.384)
+     13.9초 CONSUMER reservation-saver: partitions assigned: [reservations-0]
+     14.9초 POD ticket-consumer-56d6d4986f-cx6xr 준비=false 재시작=0
+     15.1초 POD ticket-consumer-56d6d4986f-cx6xr 준비=true 재시작=0
+     53.7초 EVENT 2026-12-23T06:41:16Z Unhealthy x4 Startup probe failed: Get "http://10.244.2.79:8080/actuator/health/liveness": dial tcp 10.244.2.79:8080: connect: connection refused
+     53.7초 EVENT 2026-12-23T06:41:47Z Killing x1 Stopping container app
+     53.7초 EVENT 2026-12-23T06:41:48Z Unhealthy x1 Readiness probe failed: Get "http://10.244.2.79:8080/actuator/health/readiness": dial tcp 10.244.2.79:8080: connect: connection refused
+     56.8초 OFFSET 처리 완료 3001
+같은 ID로 재시도: 실패한 요청 없음 -> 저장 3001건(중복 0), db=96999 redis=96999

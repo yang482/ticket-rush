@@ -1,0 +1,23 @@
+요청 3001  202 3001  실패 0  (status/k6 오류: {})
+유실(202인데 저장 안 됨) 0  중복 저장 0  실패로 보였지만 저장됨 0  db=96999 redis=96999 reserved=3001
+응답한 Pod: {'기록 없음': 3001}
+저장 공백 14.1초 (0.2초 ~ 14.3초)  응답부터 저장까지 최대 14.4초  1초 넘게 늦은 예매 677건, 밀린 것을 다 저장한 때 14.4초
+    -17.4초 ENDPOINTS ticket-api-598b66f954-xtvsg=true ticket-api-598b66f954-vktn4=true
+     -0.9초 POD ticket-consumer-f7d9cf5f8-8zt66 준비=true 재시작=0
+      0.0초 FAULT_START consumer-delete ticket-consumer-f7d9cf5f8-8zt66
+      0.2초 POD ticket-consumer-f7d9cf5f8-8zt66 준비=true 재시작=0
+      0.4초 POD ticket-consumer-f7d9cf5f8-lp68s 준비= 재시작=
+      1.0초 POD ticket-consumer-f7d9cf5f8-8zt66 준비=true 재시작=0
+      1.1초 POD ticket-consumer-f7d9cf5f8-lp68s 준비= 재시작=
+      2.0초 POD ticket-consumer-f7d9cf5f8-lp68s 준비=false 재시작=0
+      2.4초 POD ticket-consumer-f7d9cf5f8-8zt66 준비=false 재시작=0
+      3.0초 POD ticket-consumer-f7d9cf5f8-8zt66 준비=false 재시작=0
+      3.1초 POD ticket-consumer-f7d9cf5f8-8zt66 준비=false 재시작=0
+      4.5초 POD ticket-consumer-f7d9cf5f8-lp68s 준비=false 재시작=0
+      5.5초 POD ticket-consumer-f7d9cf5f8-lp68s 준비=false 재시작=0
+      7.2초 POD ticket-consumer-f7d9cf5f8-lp68s 준비=false 재시작=0
+     14.0초 CONSUMER Started TicketRushApplication in 8.334 seconds (process running for 8.805)
+     14.1초 CONSUMER reservation-saver: partitions assigned: [reservations-0]
+     15.3초 POD ticket-consumer-f7d9cf5f8-lp68s 준비=true 재시작=0
+     56.6초 OFFSET 처리 완료 3001
+같은 ID로 재시도: 실패한 요청 없음 -> 저장 3001건(중복 0), db=96999 redis=96999

@@ -1,0 +1,18 @@
+요청 4500  202 4500  실패 0  (status/k6 오류: {})
+유실(202인데 저장 안 됨) 0  중복 저장 0  실패로 보였지만 저장됨 0  db=95500 redis=95500 reserved=4500
+응답한 Pod: {'기록 없음': 4500}
+저장 공백 60.4초 (0.1초 ~ 60.4초)  응답부터 저장까지 최대 62.0초  1초 넘게 늦은 예매 3067건, 밀린 것을 다 저장한 때 62.0초
+    -17.4초 ENDPOINTS ticket-api-598b66f954-xtvsg=true ticket-api-598b66f954-vktn4=true
+     -0.9초 POD ticket-consumer-859b7d76d4-lq7kf 준비=true 재시작=0
+      0.0초 FAULT_START consumer-hang ticket-consumer-859b7d76d4-lq7kf
+      6.8초 POD ticket-consumer-859b7d76d4-lq7kf 준비=false 재시작=0
+     60.3초 RESUME 멈췄던 프로세스가 다시 움직임
+     60.4초 POD ticket-consumer-859b7d76d4-lq7kf 준비=true 재시작=0
+     60.6초 CONSUMER [Consumer clientId=consumer-reservation-saver-1, groupId=reservation-saver] Offset commit failed on partition reservations-0 at offset 217149: The coordinator is not aware of this member.
+     61.0초 CONSUMER reservation-saver: partitions assigned: [reservations-0]
+     61.6초 CONSUMER 중복 메시지 건너뜀: 1건 (배치 1건)
+     61.7초 CONSUMER 중복 메시지 건너뜀: 1건 (배치 500건)
+     83.6초 EVENT 2026-12-23T06:25:38Z Unhealthy x5 Readiness probe failed: Get "http://10.244.2.75:8080/actuator/health/readiness": dial tcp 10.244.2.75:8080: connect: connection refused
+     83.6초 EVENT 2026-12-23T06:26:48Z Unhealthy x20 Readiness probe failed: Get "http://10.244.2.75:8080/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+     87.0초 OFFSET 처리 완료 4500
+같은 ID로 재시도: 실패한 요청 없음 -> 저장 4500건(중복 0), db=95500 redis=95500
