@@ -5,10 +5,23 @@
 ## 구성
 
 ```
-Mac ─ 서버:30080 ─▶ Service ─┬─▶ API Pod (워커 1) ─┐
-                             └─▶ API Pod (워커 2) ─┤
-                                                   ├─▶ Redis, Kafka, PostgreSQL (Compose)
-                                 컨슈머 Pod 1개 ───┘
+Mac (k6)
+ │
+ │  서버의 30080 포트로 접속
+ ▼
+Service
+ │
+ │  API 2개 중 하나로 전달
+ ▼
+API Pod 2개 (워커 1, 워커 2에 하나씩)
+ ├─▶ Redis: 재고 확인과 차감
+ └─▶ Kafka: 예매 메시지 발행
+      │
+      ▼
+     컨슈머 Pod 1개
+      │
+      ▼
+     PostgreSQL: 예매 저장
 ```
 
 - 앱은 kind 클러스터(컨트롤 플레인 1, 워커 2)에서, DB, Redis, Kafka는 같은 서버의 Docker Compose에서 돈다.

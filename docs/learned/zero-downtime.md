@@ -59,9 +59,15 @@ probe는 앱이 떴는지만 보므로 이런 문제를 막지 못한다.
 2026-12-23 · 관련: `docs/experiments/k8s/23-prestop.md`, `docs/decisions/011-retry-republish.md` · 이론 정리. 멈춤과 강제 종료는 이후 실험 27에서 확인
 
 ```
-0초        5초                                   30초
-├─ preStop ─┼─── 처리 중이던 요청을 마무리 ────────┤
-종료 시작    종료 신호(SIGTERM), 새 연결은 거부      강제 종료(SIGKILL)
+ 0초  종료 시작
+  │
+  │   preStop으로 기다림
+  ▼
+ 5초  종료 신호(SIGTERM). 새 연결은 거부
+  │
+  │   처리 중이던 요청을 마무리
+  ▼
+30초  아직 끝나지 않았으면 강제 종료(SIGKILL)
 ```
 
 - **`preStop`의 5초는 제한 시간이 아니다.** 종료 신호를 늦추는 시간이고, 전체 제한(`terminationGracePeriodSeconds`, 기본 30초)에 포함된다.
