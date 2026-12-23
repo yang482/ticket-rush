@@ -31,7 +31,7 @@ before=(); for app in "${apps[@]}"; do before+=("$(revision "$app")"); done
 kubectl kustomize infra/k8s | sed "s|image: ticket-rush:dev|image: ${image}|" | k apply -f -
 
 # 하나라도 실패하면 둘 다 되돌린다. API와 컨슈머의 버전이 섞이지 않게 한다
-# 되돌리는 것은 Deployment뿐이다. ConfigMap, Secret, 저장된 데이터는 되돌리지 않는다
+# 설정(ConfigMap)은 버전마다 이름이 달라 함께 돌아간다. Secret과 저장된 데이터는 되돌리지 않는다
 rollback() {
   echo "== 배포 실패. 이전 버전으로 되돌립니다" >&2
   k get pods >&2

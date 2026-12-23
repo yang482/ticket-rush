@@ -3,6 +3,11 @@ kind: Kustomization
 namespace: ticket-rush
 resources:
   - namespace.yaml
-  - config.yaml
   - api.yaml
   - consumer.yaml
+# 내용이 바뀌면 이름 끝의 해시도 바뀐다(ticket-rush-config-xxxx). 이전 버전은 이전 설정을 계속 읽으므로
+# 되돌리면 설정까지 함께 돌아간다 (실험 26). 이름은 api.yaml과 consumer.yaml에 자동으로 반영된다
+configMapGenerator:
+  - name: ticket-rush-config
+    envs:
+      - config.env
