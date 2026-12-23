@@ -152,6 +152,36 @@ if [[ "$ACTION" == consumer-* ]]; then
     say "AT_KILL DB에 저장 $saved_at_kill, Kafka에 처리 완료로 남김 $done_at_kill, 저장했지만 남기지 못함 $(( saved_at_kill - done_at_kill ))"
   fi
 fi
+if [[ "$ACTION" == argocd-* ]]; then
+  # Argo CD가 본 상태와 Pod, 설정이 바뀔 때마다 남긴다
+  while true; do
+    now="$(k -n argocd get app ticket-rush -o jsonpath='APP {.status.sync.revision} {.status.sync.status} {.status.health.status} 동기화={.status.operationState.phase}' | sed -E 's/^(APP [0-9a-f]{7})[0-9a-f]*/\1/')"
+    now+=" | $(k get pods --no-headers -o custom-columns=N:.metadata.name,I:.spec.containers[0].image,R:.status.containerStatuses[0].ready | awk '{ split($1, a, "-"); n = split($2, b, ":"); printf "%s-%s %s 준비=%s, ", a[2], a[3], b[n], $3 }')"
+    now+="| $(k get cm -o name | sed -n 's/.*ticket-rush-config-//p' | paste -sd' ')"
+    [[ "$now" == "${before:-}" ]] || say "$now"
+    before=$now; sleep 1
+  done &
+fi
+if [[ "$ACTION" == argocd-bad-config ]]; then
+  # 실패로 표시된 뒤, 서버 점검으로 옮기듯 정상 API Pod 하나를 지운다. 이전 설정이 남아 있어야 새로 뜬다
+  for _ in $(seq 240); do [[ "$(k -n argocd get app ticket-rush -o jsonpath='{.status.health.status}')" == Degraded ]] && break; sleep 1; done
+  p=$(k get pods -l app=ticket-api -o jsonpath='{range .items[?(@.status.containerStatuses[0].ready==true)]}{.metadata.name}{"\n"}{end}' | head -1)
+  say "POD_DELETE $p"; k delete pod "$p" --wait=false > /dev/null
+fi
+if [[ "$ACTION" == argocd-drift ]]; then
+  spec() { k get deploy ticket-api -o jsonpath="$1"; }
+  # 바꾼 값이 돌아올 때까지 약 1분 기다린다
+  healed() {
+    local s=$EPOCHREALTIME
+    for _ in $(seq 90); do [[ "$(spec "$1")" == "$2" ]] && { say "HEALED $3 $(awk "BEGIN { printf \"%.1f\", $EPOCHREALTIME - $s }")초"; return; }; sleep 0.5; done
+    say "NOT_HEALED $3 $(awk "BEGIN { printf \"%.0f\", $EPOCHREALTIME - $s }")초 동안 돌아오지 않음"
+  }
+  image=$(spec '{.spec.template.spec.containers[0].image}'); envs=$(spec '{.spec.template.spec.containers[0].env[*].name}')
+  say "DEPLOY_START Pod 수를 1로"; k scale deployment/ticket-api --replicas=1 > /dev/null; healed '{.spec.replicas}' 2 "Pod 수"; sleep 30
+  say "CHANGE 이미지를 다른 태그로"; k set image deployment/ticket-api app=ticket-rush:other > /dev/null; healed '{.spec.template.spec.containers[0].image}' "$image" "이미지"; sleep 15
+  say "CHANGE Git에 없는 환경 변수를 추가 (앱이 뜨지 못하는 값)"; k set env deployment/ticket-api RESERVATION_STRATEGY=wrong-name > /dev/null; healed '{.spec.template.spec.containers[0].env[*].name}' "$envs" "환경 변수"
+  say "CLEANUP 추가한 환경 변수 삭제"; k set env deployment/ticket-api RESERVATION_STRATEGY- > /dev/null
+fi
 while (( SECONDS < SECONDS_TOTAL )); do sleep 1; done
 if [[ -n "${pod:=${cpod:-}}" ]]; then
   k get events --field-selector "involvedObject.name=$pod" --sort-by=.lastTimestamp -o jsonpath='{range .items[*]}{.lastTimestamp} {.reason} x{.count} {.message}{"\n"}{end}' | grep -E 'Unhealthy|Killing|BackOff' | while read -r line; do say "EVENT $line"; done

@@ -54,7 +54,7 @@ rollback() {
   echo "== 이전 버전으로 되돌렸습니다. 새 버전은 배포되지 않았습니다" >&2
   exit 1
 }
-# 실패를 먼저 알아채는 것은 progressDeadlineSeconds(60초)이고, 180초는 그마저 동작하지 않을 때의 상한이다
+# 실패를 먼저 알아채는 것은 progressDeadlineSeconds(120초)이고, 180초는 그마저 동작하지 않을 때의 상한이다
 for app in "${apps[@]}"; do k rollout status "deployment/${app}" --timeout=180s || rollback; done
 
 echo "== 응답 확인"
