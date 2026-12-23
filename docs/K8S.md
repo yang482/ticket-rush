@@ -78,9 +78,9 @@ kubectl apply -f infra/argocd/application.yaml
 
 1. 코드 PR을 병합하면 CI가 이미지를 GHCR에 올린다.
 2. `infra/live/kustomization.yaml`의 `newTag`를 그 커밋 해시로 바꾸는 PR을 병합한다.
-3. Argo CD가 2~3분 안에 변경을 찾아 배포한다. 되돌릴 때도 `newTag`를 이전 값으로 바꾼다.
+3. Argo CD가 약 3~4분 안에 변경을 찾아 배포한다. 관리 화면에서 새로고침(Refresh)을 누르면 바로 찾는다. 되돌릴 때도 `newTag`를 이전 값으로 바꾼다.
 
-클러스터를 직접 바꾸면 Argo CD가 Git의 상태로 되돌린다. 깨진 버전을 스스로 이전 버전으로 되돌리지는 않는다.
+클러스터를 직접 바꾸면 Argo CD가 Git의 상태로 되돌린다. 다만 Git에 없는 환경 변수를 추가한 것은 알아채지 못했다. 깨진 버전은 약 2분 뒤 실패로 표시할 뿐 스스로 되돌리지 않으며, 그동안 기존 Pod가 요청을 받는다 ([29](experiments/k8s/29-argocd-recovery.md)).
 
 `infra/k8s`의 설정은 태그와 상관없이 병합하면 바로 배포된다. 새 코드가 필요한 설정은 태그와 같은 PR에서 바꾼다.
 
@@ -92,7 +92,7 @@ kubectl apply -f infra/argocd/application.yaml
 bash infra/server/deploy.sh
 ```
 
-Argo CD에 등록한 뒤에는 쓰지 않는다. Argo CD가 Git의 상태로 되돌린다. 현재 커밋을 빌드해 커밋 해시를 이미지 태그로 달고, 앱 Pod만 바꾼다. DB, Redis, Kafka는 재시작하지 않는다. 새 버전이 60초 안에 준비되지 않으면 API와 컨슈머를 모두 이전 버전으로 되돌리고 실패로 끝난다. 다른 장비에서 `http://<서버 주소>:30080`으로 접속하려면 서버의 방화벽에서 TCP 30080을 열어야 한다.
+Argo CD에 등록한 뒤에는 쓰지 않는다. Argo CD가 Git의 상태로 되돌린다. 현재 커밋을 빌드해 커밋 해시를 이미지 태그로 달고, 앱 Pod만 바꾼다. DB, Redis, Kafka는 재시작하지 않는다. 새 버전이 120초 안에 준비되지 않으면 API와 컨슈머를 모두 이전 버전으로 되돌리고 실패로 끝난다. 다른 장비에서 `http://<서버 주소>:30080`으로 접속하려면 서버의 방화벽에서 TCP 30080을 열어야 한다.
 
 ## 테스트와 이미지 빌드 자동화 (CI)
 

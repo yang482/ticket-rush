@@ -1,7 +1,7 @@
 # 결과
 
 - [1차: Redis와 Kafka](#1차-redis와-kafka) — 요청이 몰려도 빠르고 정확하게 팔 수 있나 (실험 01~20)
-- [2차: Kubernetes](#2차-kubernetes) — 배포하거나 Pod가 죽어도 예매가 안전한가 (실험 21~28)
+- [2차: Kubernetes](#2차-kubernetes) — 배포하거나 Pod가 죽어도 예매가 안전한가 (실험 21~29)
 
 ## 한눈에 보기
 
@@ -41,7 +41,8 @@ Kafka
 | ③과 ④ 사이에 API가 죽음 | 같은 `requestId`로 재시도하면 다시 발행 | 클라이언트, 앱 | [27](experiments/k8s/27-api-recovery.md), [decisions/011](decisions/011-retry-republish.md) |
 | 새 Pod가 아직 준비되지 않음 | readiness probe | Kubernetes | [22](experiments/k8s/22-readiness-probe.md) |
 | 내려가는 Pod로 요청이 감 | `preStop` 5초 | Kubernetes | [23](experiments/k8s/23-prestop.md) |
-| 뜨지 못하는 버전을 배포 | readiness probe, 자동 되돌리기 | Kubernetes, `deploy.sh` | [24](experiments/k8s/24-broken-rollout.md), [25](experiments/k8s/25-auto-rollback.md) |
+| 뜨지 못하는 버전을 배포 | readiness probe, Git에서 되돌리기(사람) | Kubernetes, Argo CD | [24](experiments/k8s/24-broken-rollout.md), [29](experiments/k8s/29-argocd-recovery.md) |
+| 클러스터를 직접 바꿈 | Git의 상태로 자동 복구 (Git에 없는 환경 변수는 제외) | Argo CD | [29](experiments/k8s/29-argocd-recovery.md) |
 | 잘못된 설정을 배포 | 내용마다 이름이 다른 ConfigMap | kustomize | [26](experiments/k8s/26-config-rollback.md) |
 | 프로세스가 죽음 | 컨테이너 자동 재시작 | Kubernetes | [27](experiments/k8s/27-api-recovery.md), [28](experiments/k8s/28-consumer-recovery.md) |
 | 프로세스가 멈춤 | liveness probe | Kubernetes | [27](experiments/k8s/27-api-recovery.md), [28](experiments/k8s/28-consumer-recovery.md) |
@@ -157,7 +158,7 @@ Kafka
 
 실험별 상세 기록은 [experiments/k8s](experiments/k8s/)에 있다. 별도 서버의 kind에 API 2개와 컨슈머 1개를 띄우고, 다른 장비에서 초당 50건을 보내면서 배포하거나 장애를 냈다([환경](K8S.md#환경)). 처리량과 응답 시간은 비교하지 않았다.
 
-**22~28의 모든 회차에서, 202로 접수한 예매의 유실과 중복 저장은 0이었다.** 아래 표는 그 밖의 차이인 실패한 요청과 회복 시간을 비교한다. 따로 적지 않은 것은 3회 실행한 결과다.
+**22~29의 모든 회차에서, 202로 접수한 예매의 유실과 중복 저장은 0이었다.** 아래 표는 그 밖의 차이인 실패한 요청과 회복 시간을 비교한다. 따로 적지 않은 것은 3회 실행한 결과다.
 
 ### 배포할 때
 
@@ -168,6 +169,17 @@ Kafka
 | 뜨지 못하는 버전 배포 | 예매가 27~37초 동안 멈춤 | readiness probe | **0건** | [24](experiments/k8s/24-broken-rollout.md) |
 | 배포 실패를 알아채고 되돌리기 | 약 10분 뒤 실패로 표시, 되돌리기는 사람이 함 | `progressDeadlineSeconds` 60초, `deploy.sh`의 자동 되돌리기 | 약 1분 만에 알아채고 22~39초에 되돌림, 실패 0건 (API, 컨슈머 각 1회) | [24](experiments/k8s/24-broken-rollout.md), [25](experiments/k8s/25-auto-rollback.md) |
 | 잘못된 설정 배포 후 되돌리기 | 설정은 돌아가지 않아, Pod가 새로 뜰 때 예매가 57.7초 멈춤 (1회) | 내용마다 이름이 다른 ConfigMap | **0건** (1회) | [26](experiments/k8s/26-config-rollback.md) |
+
+Argo CD로 바꾼 뒤에는 되돌리는 방법이 달라졌다 ([29](experiments/k8s/29-argocd-recovery.md), 각 1회).
+
+| | `deploy.sh` | Argo CD |
+|---|---|---|
+| 실패로 표시되기까지 | 약 1분 (제한 60초) | 약 2분 (제한 120초) |
+| 되돌리기 시작 | 스크립트가 바로 | 사람이 Git에서 되돌림 |
+| 되돌리기 시작부터 회복까지 (API, 컨슈머) | 22초, 39초 | 28초, 48초 |
+| 실패한 예매 | 0건 | 0건 |
+
+Argo CD의 시간은 푸시한 직후 새로고침을 요청해서 잰 값이다. 요청하지 않으면 변경을 찾는 데 3~4분이 더 걸린다. 제한 시간은 이미지를 내려받는 시간 때문에 늘렸다.
 
 ### 죽거나 멈췄을 때
 
@@ -189,6 +201,7 @@ API의 실패한 요청 수는 liveness probe를 넣어도 줄지 않았다. 실
 - **Pod를 2개 띄우는 것만으로는 무중단 배포가 되지 않았다.** 뜰 때는 readiness probe가, 내려갈 때는 `preStop`이 필요했다. 둘을 함께 써서 실패가 0이 됐다 ([22](experiments/k8s/22-readiness-probe.md), [23](experiments/k8s/23-prestop.md)).
 - **readiness probe는 깨진 버전이 퍼지는 것도 막았다.** 없으면 앱이 죽는 버전도 배포 성공으로 표시됐고, 정상 Pod가 모두 내려갔다 ([24](experiments/k8s/24-broken-rollout.md)).
 - **Kubernetes는 실패한 배포를 스스로 되돌리지 않는다.** 실패로 표시할 뿐이라 되돌리기는 `deploy.sh`에 넣었다 ([25](experiments/k8s/25-auto-rollback.md)).
+- **Argo CD도 스스로 되돌리지 않는다.** 대신 무엇을 배포했는지 Git에 남고, 클러스터를 직접 바꿔도 대부분 돌아온다. 이전 설정을 늦게 지우는 옵션(`PruneLast`)은 되돌리기를 약 15분 막아 뺐다 ([29](experiments/k8s/29-argocd-recovery.md)).
 - **"되돌렸다"는 표시만으로는 안전하지 않았다.** 설정이 잘못된 채 남아 있었고, 문제는 나중에 Pod가 새로 뜰 때 드러났다 ([26](experiments/k8s/26-config-rollback.md)).
 - **죽는 것보다 멈추는 것이 더 위험했다.** 죽은 프로세스는 바로 다시 떴지만, 멈춘 프로세스는 liveness probe가 없으면 그대로 남았다 ([27](experiments/k8s/27-api-recovery.md), [28](experiments/k8s/28-consumer-recovery.md)).
 - **앱이 빨리 떠도 저장은 바로 이어지지 않았다.** 컨슈머는 약 11초 만에 떴지만 Kafka가 죽은 컨슈머를 45초 기다렸다. Kubernetes와 Kafka의 설정을 함께 맞춰야 했다 ([28](experiments/k8s/28-consumer-recovery.md)).

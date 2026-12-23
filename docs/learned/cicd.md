@@ -1,5 +1,24 @@
 # 새로 알게 된 것: CI/CD
 
+## Argo CD가 이전 설정을 언제 지우나: prune, `PruneLast`, `Prune=false`
+
+2026-12-23 · 관련: `docs/experiments/k8s/29-argocd-recovery.md`, `infra/k8s/kustomization.yaml`, `infra/argocd/application.yaml`
+
+prune은 Git에서 사라진 것을 클러스터에서도 지우는 동작이다. 우리 설정(ConfigMap)은 내용이 바뀌면 이름도 바뀌므로, 설정을 고칠 때마다 이전 것이 지울 대상이 된다.
+
+| 방법 | 이전 설정을 지우는 때 | 새 버전이 깨지면 |
+|---|---|---|
+| 기본 prune | 배포하면서. 새 버전이 정상인지 기다리지 않는다 | 기존 Pod가 다시 뜰 때 읽을 설정이 없다 (문서 기준, 실험 안 함) |
+| `PruneLast` | 새 버전이 모두 정상이 된 뒤 | 정상이 되기를 기다리느라 되돌리는 커밋이 약 15분 막혔다 (실험 29) |
+| `Prune=false` (지금) | 지우지 않는다 | 이전 설정이 남아 있어 바로 되돌아간다. 대신 조금씩 쌓인다 |
+
+- **떠 있는 Pod는 설정이 지워져도 바로 멈추지 않는다.** 설정은 컨테이너가 시작할 때 환경 변수로 들어간다. 앱이 죽거나 Pod를 옮겨 다시 뜰 때 문제가 드러난다.
+- **Argo CD는 한 앱에 배포 작업을 하나씩만 한다.** 앞의 작업이 끝나지 않으면 되돌리는 커밋도 기다린다.
+- **지울 것이 있을 때만 나타나는 문제다.** 이미지 태그만 바뀌면 지울 설정이 없어 `PruneLast`여도 막히지 않았다.
+- **전체는 `prune: true`로 두고 설정에만 `Prune=false`를 붙였다.** prune을 모두 끄면 Git에서 지운 Deployment나 Service도 클러스터에 남는다.
+
+공식 문서: [Sync Options](https://argo-cd.readthedocs.io/en/stable/user-guide/sync-options/)
+
 ## Argo CD와 쿠버네티스의 역할, `kustomization.yaml`이라는 약속
 
 2026-12-23 · 관련: `infra/argocd/application.yaml`, `infra/live/kustomization.yaml`, `docs/K8S.md`

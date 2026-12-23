@@ -4,6 +4,7 @@
 
 | 날짜 | 알게 된 것 | 주제 |
 |---|---|---|
+| 2026-12-23 | Argo CD가 이전 설정을 언제 지우나: prune, `PruneLast`, `Prune=false` | [cicd](learned/cicd.md) |
 | 2026-12-23 | Argo CD와 쿠버네티스의 역할, `kustomization.yaml`이라는 약속 | [cicd](learned/cicd.md) |
 | 2026-12-23 | probe 세 가지의 역할과 값을 정하는 기준 | [kubernetes](learned/kubernetes.md) |
 | 2026-12-23 | 무중단을 위해 앱이 해야 하는 일 | [zero-downtime](learned/zero-downtime.md) |

@@ -1,0 +1,38 @@
+요청 10001  202 10001  실패 0  (status/k6 오류: {})
+유실(202인데 저장 안 됨) 0  중복 저장 0  실패로 보였지만 저장됨 0  db=89999 redis=89999 reserved=10001
+응답한 Pod: {'기록 없음': 10001}
+    -14.2초 ENDPOINTS ticket-api-6df497dfd6-nlm4f=true ticket-api-6df497dfd6-8qwvh=true
+      0.0초 DEPLOY_START Pod 수를 1로
+      0.1초 APP 1fef85f Synced Healthy 동기화=Succeeded | api-6df497dfd6 ec99331 준비=true, api-6df497dfd6 ec99331 준비=true, consumer-7c9d7cf88f ec99331 준비=true, | 489d24646m 699hbkdmh6
+      1.1초 ENDPOINTS ticket-api-6df497dfd6-nlm4f=true ticket-api-6df497dfd6-8qwvh=false
+      2.0초 APP 1fef85f Synced Healthy 동기화=Running | api-6df497dfd6 ec99331 준비=true, api-6df497dfd6 ec99331 준비=true, consumer-7c9d7cf88f ec99331 준비=true, | 489d24646m 699hbkdmh6
+      3.1초 HEALED Pod 수 2.9초
+      4.5초 APP 1fef85f OutOfSync Healthy 동기화=Succeeded | api-6df497dfd6 ec99331 준비=<none>, api-6df497dfd6 ec99331 준비=true, api-6df497dfd6 ec99331 준비=true, consumer-7c9d7cf88f ec99331 준비=true, | 489d24646m 699hbkdmh6
+      7.4초 APP 1fef85f Synced Progressing 동기화=Succeeded | api-6df497dfd6 ec99331 준비=false, api-6df497dfd6 ec99331 준비=true, api-6df497dfd6 ec99331 준비=true, consumer-7c9d7cf88f ec99331 준비=true, | 489d24646m 699hbkdmh6
+      8.2초 ENDPOINTS ticket-api-6df497dfd6-nlm4f=true
+      9.2초 APP 1fef85f Synced Progressing 동기화=Succeeded | api-6df497dfd6 ec99331 준비=false, api-6df497dfd6 ec99331 준비=false, api-6df497dfd6 ec99331 준비=true, consumer-7c9d7cf88f ec99331 준비=true, | 489d24646m 699hbkdmh6
+      9.8초 ENDPOINTS ticket-api-6df497dfd6-nlm4f=true ticket-api-6df497dfd6-5kmgj=false
+     10.7초 APP 1fef85f Synced Progressing 동기화=Succeeded | api-6df497dfd6 ec99331 준비=false, api-6df497dfd6 ec99331 준비=true, consumer-7c9d7cf88f ec99331 준비=true, | 489d24646m 699hbkdmh6
+     21.1초 ENDPOINTS ticket-api-6df497dfd6-nlm4f=true ticket-api-6df497dfd6-5kmgj=true
+     21.2초 APP 1fef85f Synced Progressing 동기화=Succeeded | api-6df497dfd6 ec99331 준비=true, api-6df497dfd6 ec99331 준비=true, consumer-7c9d7cf88f ec99331 준비=true, | 489d24646m 699hbkdmh6
+     23.0초 APP 1fef85f Synced Healthy 동기화=Succeeded | api-6df497dfd6 ec99331 준비=true, api-6df497dfd6 ec99331 준비=true, consumer-7c9d7cf88f ec99331 준비=true, | 489d24646m 699hbkdmh6
+     33.1초 CHANGE 이미지를 다른 태그로
+     35.1초 APP 1fef85f Synced Healthy 동기화= | api-6df497dfd6 ec99331 준비=true, api-6df497dfd6 ec99331 준비=true, api-784d56d7f4 other 준비=<none>, consumer-7c9d7cf88f ec99331 준비=true, | 489d24646m 699hbkdmh6
+     36.4초 HEALED 이미지 2.9초
+     37.6초 APP 1fef85f OutOfSync Progressing 동기화=Succeeded | api-6df497dfd6 ec99331 준비=true, api-6df497dfd6 ec99331 준비=true, api-784d56d7f4 other 준비=false, consumer-7c9d7cf88f ec99331 준비=true, | 489d24646m 699hbkdmh6
+     39.5초 APP 1fef85f Synced Progressing 동기화=Succeeded | api-6df497dfd6 ec99331 준비=true, api-6df497dfd6 ec99331 준비=true, api-784d56d7f4 other 준비=false, consumer-7c9d7cf88f ec99331 준비=true, | 489d24646m 699hbkdmh6
+     41.2초 ENDPOINTS ticket-api-6df497dfd6-nlm4f=true ticket-api-6df497dfd6-5kmgj=true ticket-api-784d56d7f4-q844p=false
+     41.9초 APP 1fef85f Synced Healthy 동기화=Succeeded | api-6df497dfd6 ec99331 준비=true, api-6df497dfd6 ec99331 준비=true, api-784d56d7f4 other 준비=false, consumer-7c9d7cf88f ec99331 준비=true, | 489d24646m 699hbkdmh6
+     42.0초 ENDPOINTS ticket-api-6df497dfd6-nlm4f=true ticket-api-6df497dfd6-5kmgj=true
+     43.4초 APP 1fef85f Synced Healthy 동기화=Succeeded | api-6df497dfd6 ec99331 준비=true, api-6df497dfd6 ec99331 준비=true, consumer-7c9d7cf88f ec99331 준비=true, | 489d24646m 699hbkdmh6
+     51.4초 CHANGE Git에 없는 환경 변수를 추가 (앱이 뜨지 못하는 값)
+     52.9초 APP 1fef85f Synced Healthy 동기화=Succeeded | api-646d657d5d ec99331 준비=<none>, api-6df497dfd6 ec99331 준비=true, api-6df497dfd6 ec99331 준비=true, consumer-7c9d7cf88f ec99331 준비=true, | 489d24646m 699hbkdmh6
+     54.5초 APP 1fef85f Synced Progressing 동기화=Succeeded | api-646d657d5d ec99331 준비=false, api-6df497dfd6 ec99331 준비=true, api-6df497dfd6 ec99331 준비=true, consumer-7c9d7cf88f ec99331 준비=true, | 489d24646m 699hbkdmh6
+     57.5초 ENDPOINTS ticket-api-6df497dfd6-nlm4f=true ticket-api-6df497dfd6-5kmgj=true ticket-api-646d657d5d-f9gks=false
+    114.3초 NOT_HEALED 환경 변수 63초 동안 돌아오지 않음
+    114.3초 CLEANUP 추가한 환경 변수 삭제
+    116.3초 ENDPOINTS ticket-api-6df497dfd6-nlm4f=true ticket-api-6df497dfd6-5kmgj=true ticket-api-646d657d5d-f9gks=false
+    117.6초 ENDPOINTS ticket-api-6df497dfd6-nlm4f=true ticket-api-6df497dfd6-5kmgj=true
+    118.4초 APP 1fef85f Synced Healthy 동기화=Succeeded | api-6df497dfd6 ec99331 준비=true, api-6df497dfd6 ec99331 준비=true, consumer-7c9d7cf88f ec99331 준비=true, | 489d24646m 699hbkdmh6
+     18.6초 포트 열림 ticket-api-6df497dfd6-5kmgj
+같은 ID로 재시도: 실패한 요청 없음 -> 저장 10001건(중복 0), db=89999 redis=89999
