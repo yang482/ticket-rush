@@ -4,6 +4,7 @@
 
 | 날짜 | 알게 된 것 | 주제 |
 |---|---|---|
+| 2026-12-24 | Argo CD로 배포 실패 알림을 받는 방법 | [cicd](learned/cicd.md) |
 | 2026-12-23 | Argo CD가 이전 설정을 언제 지우나: prune, `PruneLast`, `Prune=false` | [cicd](learned/cicd.md) |
 | 2026-12-23 | Argo CD와 쿠버네티스의 역할, `kustomization.yaml`이라는 약속 | [cicd](learned/cicd.md) |
 | 2026-12-23 | probe 세 가지의 역할과 값을 정하는 기준 | [kubernetes](learned/kubernetes.md) |

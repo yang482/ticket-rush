@@ -1,5 +1,38 @@
 # 새로 알게 된 것: CI/CD
 
+## Argo CD로 배포 실패 알림을 받는 방법
+
+2026-12-24 · 관련: `docs/experiments/k8s/29-argocd-recovery.md`
+
+**이 프로젝트에는 적용하지 않았다.** 혼자 쓰는 환경이라 알림을 받을 곳이 마땅치 않다. 아래는 문서를 보고 정리한 것이고, 직접 확인하지 않았다. 지금은 Argo CD 관리 화면에서 배포가 성공했는지 직접 본다.
+
+Argo CD는 깨진 버전을 스스로 되돌리지 않으므로 사람이 늦게 알수록 복구도 늦어진다. Argo CD에 들어 있는 알림 기능(Notifications)을 쓰면 배포 상태가 바뀔 때 메시지를 받을 수 있다.
+
+| 수단 | 준비할 것 | 특징 |
+|---|---|---|
+| Slack | 워크스페이스, Slack 앱, 봇 토큰 | 팀 채널에서 함께 본다 |
+| Telegram | 봇, 봇 토큰 | 휴대폰으로 받기 편하다 |
+| 이메일 | SMTP 계정 | 새 앱이 필요 없지만 늦게 보기 쉽다 |
+| GitHub | GitHub App | 커밋에 배포 결과를 표시한다. 바로 알아채기에는 약하다 |
+| 웹훅 | 받을 주소 | Discord처럼 전용 지원이 없는 곳에도 보낸다. 메시지 형식을 직접 적는다 |
+
+이 밖에 Teams, Google Chat, PagerDuty, Opsgenie 등을 지원한다.
+
+받을 상황은 미리 준비된 조건(trigger)에서 고른다.
+
+| 조건 | 알리는 때 |
+|---|---|
+| `on-health-degraded` | 배포한 앱이 비정상(`Degraded`)이 됐을 때. 29번의 깨진 버전이 여기에 해당한다 |
+| `on-sync-failed` | Git의 내용을 클러스터에 반영하지 못했을 때 |
+| `on-deployed` | 반영이 끝나고 앱도 정상일 때 |
+
+- **적용하는 순서:** 보낼 곳과 메시지를 ConfigMap `argocd-notifications-cm`에 적고, `application.yaml`에 어떤 조건을 어디로 보낼지 주석(annotation)으로 단다.
+- **토큰과 웹훅 주소는 비밀값이다.** Git에 올리지 않고 Secret `argocd-notifications-secret`에 넣는다.
+- **서버의 포트를 새로 열지 않아도 된다.** 서버에서 밖으로 보내기만 한다.
+- **알림이 와도 되돌리는 것은 사람이다.** 알아채는 시간만 줄어든다.
+
+공식 문서: [Notifications](https://argo-cd.readthedocs.io/en/stable/operator-manual/notifications/), [지원하는 곳](https://argo-cd.readthedocs.io/en/stable/operator-manual/notifications/services/overview/), [준비된 조건](https://argo-cd.readthedocs.io/en/stable/operator-manual/notifications/catalog/)
+
 ## Argo CD가 이전 설정을 언제 지우나: prune, `PruneLast`, `Prune=false`
 
 2026-12-23 · 관련: `docs/experiments/k8s/29-argocd-recovery.md`, `infra/k8s/kustomization.yaml`, `infra/argocd/application.yaml`
