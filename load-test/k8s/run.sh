@@ -7,12 +7,13 @@
 #   ACTION=none 이면 배포 없이 부하만 준다 (대조군). broken 이면 뜨지 못하는 버전을 배포한 뒤 되돌린다
 #   deploy-broken-api, deploy-broken-consumer 는 deploy.sh로 깨진 버전을 배포해 스스로 되돌리는지 본다
 #   bad-config 는 공용 설정을 잘못 고쳐 배포하고, 되돌린 뒤 새로 뜨는 Pod가 정상인지 본다
+#   pod-delete, api-kill, api-hang 은 API Pod 하나를 삭제하거나, 프로세스를 강제 종료하거나, 60초 동안 멈춘다
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 label=$1; : "${BASE_URL:?}" "${REMOTE:?}"
 ACTION=${ACTION:-restart}
 # 되돌린 뒤 회복까지 보려면 더 오래 보내야 한다
-case "$ACTION" in broken) seconds=90 ;; deploy-broken-*) seconds=190 ;; bad-config) seconds=260 ;; *) seconds=60 ;; esac
+case "$ACTION" in broken) seconds=90 ;; deploy-broken-*) seconds=190 ;; bad-config) seconds=260 ;; api-hang) seconds=90 ;; *) seconds=60 ;; esac
 out="load-test/results/k8s/${label}/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$out"
 
 { echo "SERVER_REPO=${SERVER_REPO:-} ACTION=$ACTION SECONDS_TOTAL=$((seconds + 12)) STOCK=100000"; cat load-test/k8s/server.sh; } | "$REMOTE" > "$out/server.log" &
@@ -27,3 +28,16 @@ sed -E -i.bak 's/[0-9]+(\.[0-9]+){3}/<ip>/g' "$out/k6.err" && rm "$out/k6.err.ba
 wait "$remote"
 python3 load-test/k8s/summarize.py "$out" | tee "$out/summary.txt"
 rm "$out/k6.json"   # 요청별 기록은 requests.csv에 남는다
+
+# API 장애 실험은 실패한 요청을 같은 requestId로 다시 보내, 모두 저장되고 재고가 맞는지 본다 (decisions/011)
+case "$ACTION" in pod-delete|api-*)
+  codes=$(awk -F, 'NR > 1 && $5 != 202 { print $1 }' "$out/requests.csv" | while read -r id; do
+    curl -s -o /dev/null -m 10 -w '%{http_code}\n' -H 'Content-Type: application/json' -d "{\"requestId\":\"$id\",\"eventId\":1,\"userId\":1}" "$BASE_URL/api/reservations" || true
+  done | sort | uniq -c | awk '{ printf "%s %s건 ", $2, $1 }')
+  sleep 2
+  { echo "SERVER_REPO=${SERVER_REPO:-}"; cat <<'EOS'
+cd "${SERVER_REPO:-$HOME/ticket-rush}"; dc() { docker compose -f compose.yaml -f infra/server/compose.yaml exec -T "$@" </dev/null; }
+echo "저장 $(dc postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "SELECT count(*), count(DISTINCT request_id), (SELECT remaining_quantity FROM event WHERE id = 1) FROM reservation"' | awk -F'|' '{ print $1 "건(중복 " $1 - $2 "), db=" $3 }') redis=$(dc redis redis-cli GET stock:event:1 | tr -d '\r')"
+EOS
+  } | "$REMOTE" | sed "s/^/같은 ID로 재시도: ${codes:-실패한 요청 없음 }-> /" | tee -a "$out/summary.txt" ;;
+esac

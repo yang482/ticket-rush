@@ -17,6 +17,8 @@ for line in open(f"{out}/k6.json"):
         t = p["data"]["tags"]
         end = epoch(p["data"]["time"])
         ms = p["data"]["value"]
+        if t.get("error_code") == "1050":
+            ms = 10000  # 시간 초과. 접속도 못 했으면 k6가 0ms로 기록하므로, steady.js의 제한 시간으로 센다
         reqs[t["requestId"]] = dict(end=end, ms=ms, status=t["status"], error=t.get("error_code", ""), pod="")
 
 events, saved, stock, tomcat = [], [], "", {}
@@ -35,7 +37,7 @@ for line in open(f"{out}/server.log"):
         events.append((float(w[0]), " ".join(w[1:])))
 assert events[-1][1] == "END", "서버 쪽 기록이 끝나지 않았습니다"
 
-t0 = next((t for t, e in events if e == "DEPLOY_START"), min(r["end"] for r in reqs.values()))
+t0 = next((t for t, e in events if e == "DEPLOY_START" or e.startswith("FAULT_START")), min(r["end"] for r in reqs.values()))
 with open(f"{out}/requests.csv", "w", newline="") as f:
     c = csv.writer(f); c.writerow(["requestId", "end", "sec_from_deploy", "ms", "status", "error_code", "pod"])
     for i, r in sorted(reqs.items(), key=lambda x: x[1]["end"]):
@@ -47,7 +49,7 @@ print(f"요청 {len(reqs)}  202 {len(ok)}  실패 {len(fail)}  "
       f"(status/k6 오류: {dict(collections.Counter(r['status'] + '/' + r['error'] for r in fail.values()))})")
 if fail:
     s = sorted(r["end"] - r["ms"] / 1000 - t0 for r in fail.values())
-    print(f"실패한 요청을 보낸 때: 배포 시작 뒤 {s[0]:.1f}초 ~ {s[-1]:.1f}초")
+    print(f"실패한 요청을 보낸 때: 시작 뒤 {s[0]:.1f}초 ~ {s[-1]:.1f}초")
     back = next((t for t, e in events if e == "ROLLBACK_START"), None)
     if back:
         late = [t for t in s if t > back - t0]
