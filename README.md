@@ -11,7 +11,7 @@
 | 목표 | 묻는 것 | 상태 |
 |---|---|---|
 | 1차: Redis와 Kafka | 요청이 몰려도 빠르고 정확하게 팔 수 있나 | 완료 (`v1.0.0`) |
-| 2차: Kubernetes | 배포하거나 Pod가 죽어도 예매가 안전한가 | 진행 중 |
+| 2차: Kubernetes | 배포하거나 Pod가 죽어도 예매가 안전한가 | 필수 항목 완료, 배포 자동화 진행 예정 |
 
 ## 단계별 결과
 
@@ -30,6 +30,8 @@
 | 5. 컨슈머 강제 종료 | 100,000 | 6.74ms | 0 | 약 45초 저장이 멈췄지만 유실과 중복 저장은 0이다 |
 
 ### 2차: Kubernetes
+
+초당 50건을 보내면서 배포하거나 장애를 낸 결과다. 바꾸기 전후 비교와 질문에 대한 답은 [RESULTS](docs/RESULTS.md#2차-kubernetes)에 있다.
 
 | 실험 | 결과 |
 |---|---|
@@ -71,7 +73,7 @@ PEAK_RPS=500 bash load-test/run.sh 01-no-lock
 |---|---|
 | [APP](docs/APP.md) | 앱 구조, 예매 방식, API, 실행 방법 |
 | [K8S](docs/K8S.md) | Kubernetes 구성, 환경, 배포 방법 |
-| [RESULTS](docs/RESULTS.md) | 1차 결과 전체, 배운 것, 프로젝트 질문에 대한 답 |
+| [RESULTS](docs/RESULTS.md) | 1차와 2차 결과, 배운 것, 프로젝트 질문에 대한 답 |
 | [GOAL](docs/GOAL.md) | 목표와 완료 기준 |
 | [experiments](docs/experiments/README.md) | 실험별 기록 |
 | [decisions](docs/decisions/) | 결정과 이유 |
