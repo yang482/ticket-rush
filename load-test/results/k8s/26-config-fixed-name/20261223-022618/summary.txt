@@ -1,0 +1,64 @@
+요청 12617  202 10530  실패 2087  (status/k6 오류: {'0/1212': 126, '0/1050': 1961})
+실패한 요청을 보낸 때: 배포 시작 뒤 167.7초 ~ 226.7초
+유실(202인데 저장 안 됨) 0  중복 저장 0  실패로 보였지만 저장됨 0  db=89470 redis=89470 reserved=10530
+응답한 Pod: {'ticket-api-56794cf85c-8svnq': 5608, 'ticket-api-56794cf85c-4tvx6': 3360, 'ticket-api-56794cf85c-2v72m': 1083, 'ticket-api-56794cf85c-zfkz7': 479}
+    -14.1초 ENDPOINTS ticket-api-56794cf85c-4tvx6=true ticket-api-56794cf85c-8svnq=true
+      0.0초 DEPLOY_START
+      0.0초 DEPLOY_LOG == 빌드: ticket-rush:4139489
+     11.1초 DEPLOY_LOG sha256:a857fceaafc5fbf94c06c3f01c9f9c091ab646f1e3812553b747d6aff078b1c0
+     11.8초 DEPLOY_LOG Image: "ticket-rush:4139489" with ID "sha256:a857fceaafc5fbf94c06c3f01c9f9c091ab646f1e3812553b747d6aff078b1c0" not yet present on node "ticket-rush-control-plane", loading...
+     12.1초 DEPLOY_LOG Image: "ticket-rush:4139489" with ID "sha256:a857fceaafc5fbf94c06c3f01c9f9c091ab646f1e3812553b747d6aff078b1c0" not yet present on node "ticket-rush-worker2", loading...
+     12.4초 DEPLOY_LOG Image: "ticket-rush:4139489" with ID "sha256:a857fceaafc5fbf94c06c3f01c9f9c091ab646f1e3812553b747d6aff078b1c0" not yet present on node "ticket-rush-worker", loading...
+     51.0초 DEPLOY_LOG == 배포
+     51.2초 DEPLOY_LOG namespace/ticket-rush unchanged
+     51.5초 DEPLOY_LOG secret/ticket-rush-db unchanged
+     52.1초 DEPLOY_LOG namespace/ticket-rush unchanged
+     52.2초 DEPLOY_LOG configmap/ticket-rush-config configured
+     52.3초 DEPLOY_LOG service/ticket-api unchanged
+     52.5초 DEPLOY_LOG deployment.apps/ticket-api configured
+     52.9초 DEPLOY_LOG deployment.apps/ticket-consumer configured
+     53.8초 DEPLOY_LOG Waiting for deployment "ticket-api" rollout to finish: 0 out of 2 new replicas have been updated...
+     54.5초 DEPLOY_LOG Waiting for deployment "ticket-api" rollout to finish: 1 out of 2 new replicas have been updated...
+     59.7초 ENDPOINTS ticket-api-56794cf85c-4tvx6=true ticket-api-56794cf85c-8svnq=true ticket-api-86b68764cf-45d5z=false
+    113.5초 DEPLOY_LOG error: deployment "ticket-api" exceeded its progress deadline
+    113.5초 DEPLOY_LOG == 배포 실패. 이전 버전으로 되돌립니다
+    113.7초 DEPLOY_LOG NAME READY STATUS RESTARTS AGE
+    113.7초 DEPLOY_LOG ticket-api-56794cf85c-4tvx6 1/1 Running 0 2m44s
+    113.7초 DEPLOY_LOG ticket-api-56794cf85c-8svnq 1/1 Running 0 2m30s
+    113.7초 DEPLOY_LOG ticket-api-86b68764cf-45d5z 0/1 Error 2 (29s ago) 61s
+    113.7초 DEPLOY_LOG ticket-consumer-6cbf4cc747-jcrx2 1/1 Running 0 5m57s
+    113.7초 DEPLOY_LOG ticket-consumer-796554449c-nqk6s 0/1 Error 2 (28s ago) 60s
+    114.2초 DEPLOY_LOG Warning: resource deployments/ticket-api was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+    114.3초 DEPLOY_LOG deployment.apps/ticket-api rolled back
+    115.1초 DEPLOY_LOG Warning: resource deployments/ticket-consumer was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+    116.2초 ENDPOINTS ticket-api-56794cf85c-4tvx6=true ticket-api-56794cf85c-8svnq=true ticket-api-86b68764cf-45d5z=false
+    116.7초 DEPLOY_LOG deployment.apps/ticket-consumer rolled back
+    117.1초 DEPLOY_LOG deployment "ticket-api" successfully rolled out
+    117.7초 ENDPOINTS ticket-api-56794cf85c-4tvx6=true ticket-api-56794cf85c-8svnq=true
+    117.8초 DEPLOY_LOG Waiting for deployment spec update to be observed...
+    121.2초 DEPLOY_LOG deployment "ticket-consumer" successfully rolled out
+    121.2초 DEPLOY_LOG == 이전 버전으로 되돌렸습니다. 새 버전은 배포되지 않았습니다
+    121.2초 DEPLOY_EXIT 1
+    121.4초 CONFIG 되돌린 API가 읽는 설정 ticket-rush-config 의 예매 방식: wrong-name
+    121.6초 POD_DELETE ticket-api-56794cf85c-4tvx6
+    122.1초 ENDPOINTS ticket-api-56794cf85c-4tvx6=false ticket-api-56794cf85c-8svnq=true
+    127.1초 ENDPOINTS ticket-api-56794cf85c-4tvx6=false ticket-api-56794cf85c-8svnq=true ticket-api-56794cf85c-m7bfs=false
+    129.5초 ENDPOINTS ticket-api-56794cf85c-8svnq=true ticket-api-56794cf85c-m7bfs=false
+    162.2초 PODS ticket-api-56794cf85c-8svnq 1/1 Running 재시작 0, ticket-api-56794cf85c-m7bfs 0/1 Running 재시작 2,
+    162.2초 POD_DELETE ticket-api-56794cf85c-8svnq
+    162.6초 ENDPOINTS ticket-api-56794cf85c-8svnq=false ticket-api-56794cf85c-m7bfs=false
+    169.4초 ENDPOINTS ticket-api-56794cf85c-8svnq=false ticket-api-56794cf85c-m7bfs=false ticket-api-56794cf85c-wxf6p=false
+    169.7초 ENDPOINTS ticket-api-56794cf85c-m7bfs=false ticket-api-56794cf85c-wxf6p=false
+    202.7초 PODS ticket-api-56794cf85c-m7bfs 0/1 Error 재시작 3, ticket-api-56794cf85c-wxf6p 0/1 Running 재시작 2,
+    202.7초 RESTORE
+    204.3초 ENDPOINTS ticket-api-56794cf85c-m7bfs=false ticket-api-56794cf85c-wxf6p=false
+    205.0초 ENDPOINTS ticket-api-56794cf85c-m7bfs=false ticket-api-56794cf85c-wxf6p=false
+    205.7초 ENDPOINTS ticket-api-56794cf85c-wxf6p=false
+    206.8초 ENDPOINTS
+    210.9초 ENDPOINTS ticket-api-56794cf85c-2v72m=false
+    212.3초 ENDPOINTS ticket-api-56794cf85c-2v72m=false ticket-api-56794cf85c-zfkz7=false
+    225.3초 ENDPOINTS ticket-api-56794cf85c-2v72m=true ticket-api-56794cf85c-zfkz7=false
+    228.7초 ENDPOINTS ticket-api-56794cf85c-2v72m=true ticket-api-56794cf85c-zfkz7=true
+    229.2초 RESTORED
+    222.9초 포트 열림 ticket-api-56794cf85c-2v72m
+    226.1초 포트 열림 ticket-api-56794cf85c-zfkz7
