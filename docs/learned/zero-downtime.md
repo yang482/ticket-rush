@@ -56,7 +56,7 @@ probe는 앱이 떴는지만 보므로 이런 문제를 막지 못한다.
 
 ## 종료가 오래 걸리거나 프로세스가 멈추면
 
-2026-12-23 · 관련: `docs/experiments/k8s/23-prestop.md`, `docs/decisions/011-retry-republish.md` · 이론 정리, 실험 안 함
+2026-12-23 · 관련: `docs/experiments/k8s/23-prestop.md`, `docs/decisions/011-retry-republish.md` · 이론 정리. 멈춤과 강제 종료는 이후 실험 27에서 확인
 
 ```
 0초        5초                                   30초
@@ -73,7 +73,7 @@ probe는 앱이 떴는지만 보므로 이런 문제를 막지 못한다.
 | probe | 실패하면 | 이 프로젝트 |
 |---|---|---|
 | readiness | Service의 연결 대상에서 뺀다. 다시 띄우지는 않는다 | 있음 |
-| liveness | 컨테이너를 다시 띄운다 | 없음 |
+| liveness | 컨테이너를 다시 띄운다 | API에 있음 ([실험 27](../experiments/k8s/27-api-recovery.md)) |
 
 강제 종료된 API가 처리 중이던 요청은 실패한다. 실패가 곧 유실은 아니다.
 

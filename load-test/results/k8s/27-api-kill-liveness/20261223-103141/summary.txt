@@ -1,0 +1,17 @@
+요청 3001  202 2959  실패 42  (status/k6 오류: {'0/1220': 2, '0/1212': 40})
+실패한 요청을 보낸 때: 시작 뒤 0.0초 ~ 1.8초
+유실(202인데 저장 안 됨) 0  중복 저장 0  실패로 보였지만 저장됨 0  db=97041 redis=97041 reserved=2959
+응답한 Pod: {'ticket-api-f7fc7b56c-msj6d': 1165, 'ticket-api-f7fc7b56c-m4kfv': 1794}
+    -15.3초 ENDPOINTS ticket-api-f7fc7b56c-m4kfv=true ticket-api-f7fc7b56c-msj6d=true
+     -0.8초 POD ticket-api-f7fc7b56c-m4kfv 준비=true 재시작=1
+     -0.8초 POD ticket-api-f7fc7b56c-msj6d 준비=true 재시작=0
+      0.0초 FAULT_START api-kill ticket-api-f7fc7b56c-msj6d
+      1.6초 POD ticket-api-f7fc7b56c-msj6d 준비=false 재시작=0
+      1.9초 ENDPOINTS ticket-api-f7fc7b56c-m4kfv=true ticket-api-f7fc7b56c-msj6d=false
+      2.9초 POD ticket-api-f7fc7b56c-msj6d 준비=false 재시작=1
+     13.7초 POD ticket-api-f7fc7b56c-msj6d 준비=false 재시작=1
+     14.1초 POD ticket-api-f7fc7b56c-msj6d 준비=true 재시작=1
+     14.2초 ENDPOINTS ticket-api-f7fc7b56c-m4kfv=true ticket-api-f7fc7b56c-msj6d=true
+     55.6초 EVENT 2026-12-23T01:32:10Z Unhealthy x8 Startup probe failed: Get "http://10.244.1.66:8080/actuator/health/liveness": dial tcp 10.244.1.66:8080: connect: connection refused
+     12.4초 포트 열림 ticket-api-f7fc7b56c-msj6d
+같은 ID로 재시도: 202 42건 -> 저장 3001건(중복 0), db=96999 redis=96999

@@ -1,0 +1,16 @@
+요청 3000  202 2952  실패 48  (status/k6 오류: {'0/1000': 1, '0/1220': 2, '0/1212': 45})
+실패한 요청을 보낸 때: 시작 뒤 -0.0초 ~ 1.4초
+유실(202인데 저장 안 됨) 0  중복 저장 0  실패로 보였지만 저장됨 0  db=97048 redis=97047 reserved=2953
+응답한 Pod: {'ticket-api-866d44fb47-dsjcs': 1088, 'ticket-api-866d44fb47-qd2wd': 1864}
+    -15.3초 ENDPOINTS ticket-api-866d44fb47-qd2wd=true ticket-api-866d44fb47-dsjcs=true
+     -0.9초 POD ticket-api-866d44fb47-dsjcs 준비=true 재시작=0
+     -0.9초 POD ticket-api-866d44fb47-qd2wd 준비=true 재시작=0
+      0.0초 FAULT_START api-kill ticket-api-866d44fb47-dsjcs
+      1.5초 POD ticket-api-866d44fb47-dsjcs 준비=false 재시작=0
+      1.5초 ENDPOINTS ticket-api-866d44fb47-qd2wd=true ticket-api-866d44fb47-dsjcs=false
+      3.1초 POD ticket-api-866d44fb47-dsjcs 준비=false 재시작=1
+     14.7초 POD ticket-api-866d44fb47-dsjcs 준비=true 재시작=1
+     14.9초 ENDPOINTS ticket-api-866d44fb47-qd2wd=true ticket-api-866d44fb47-dsjcs=true
+     55.6초 EVENT 2026-12-23T01:08:36Z Unhealthy x1 Readiness probe failed: HTTP probe failed with statuscode: 503
+     55.6초 EVENT 2026-12-23T01:09:14Z Unhealthy x12 Readiness probe failed: Get "http://10.244.1.60:8080/actuator/health/readiness": dial tcp 10.244.1.60:8080: connect: connection refused
+     12.5초 포트 열림 ticket-api-866d44fb47-dsjcs

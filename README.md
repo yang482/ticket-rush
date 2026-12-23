@@ -39,6 +39,7 @@
 | [24. 뜨지 못하는 버전 배포와 롤백](docs/experiments/k8s/24-broken-rollout.md) | readiness probe가 있으면 실패 0건, 없으면 27~37초 동안 예매가 멈췄다. 되돌리기는 2~3초 |
 | [25. 배포 실패를 알아채고 자동으로 되돌리기](docs/experiments/k8s/25-auto-rollback.md) | 약 1분 만에 알아채고 API와 컨슈머를 모두 되돌렸다. 그동안 실패한 예매는 0건 |
 | [26. 잘못된 설정까지 되돌리기](docs/experiments/k8s/26-config-rollback.md) | 설정이 함께 돌아가지 않으면 나중에 Pod가 새로 뜰 때 예매가 멈췄다(약 1분). 고친 뒤 0건 |
+| [27. API가 죽거나 멈췄을 때의 복구](docs/experiments/k8s/27-api-recovery.md) | 죽으면 약 15초, 멈추면 liveness probe로 약 40초 만에 회복했다. 실패한 예매는 같은 ID로 재시도하면 모두 저장됐다 |
 
 ## 측정 환경
 

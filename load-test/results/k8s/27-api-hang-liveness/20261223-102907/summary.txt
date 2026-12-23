@@ -1,0 +1,22 @@
+요청 4453  202 4308  실패 145  (status/k6 오류: {'0/1050': 145})
+실패한 요청을 보낸 때: 시작 뒤 -0.1초 ~ 6.4초
+유실(202인데 저장 안 됨) 0  중복 저장 0  실패로 보였지만 저장됨 0  db=95692 redis=95691 reserved=4309
+응답한 Pod: {'ticket-api-f7fc7b56c-m4kfv': 774, 'ticket-api-f7fc7b56c-msj6d': 3534}
+    -15.3초 ENDPOINTS ticket-api-f7fc7b56c-m4kfv=true ticket-api-f7fc7b56c-msj6d=true
+     -0.8초 POD ticket-api-f7fc7b56c-m4kfv 준비=true 재시작=0
+     -0.8초 POD ticket-api-f7fc7b56c-msj6d 준비=true 재시작=0
+      0.0초 FAULT_START api-hang ticket-api-f7fc7b56c-m4kfv
+      6.2초 POD ticket-api-f7fc7b56c-m4kfv 준비=false 재시작=0
+      6.5초 ENDPOINTS ticket-api-f7fc7b56c-m4kfv=false ticket-api-f7fc7b56c-msj6d=true
+     46.1초 POD ticket-api-f7fc7b56c-m4kfv 준비=false 재시작=1
+     46.8초 POD ticket-api-f7fc7b56c-m4kfv 준비=false 재시작=1
+     57.0초 POD ticket-api-f7fc7b56c-m4kfv 준비=false 재시작=1
+     57.3초 POD ticket-api-f7fc7b56c-m4kfv 준비=true 재시작=1
+     57.6초 ENDPOINTS ticket-api-f7fc7b56c-m4kfv=true ticket-api-f7fc7b56c-msj6d=true
+     59.5초 RESUME_SKIP 멈췄던 프로세스는 이미 없음
+     85.8초 EVENT 2026-12-23T01:28:43Z Unhealthy x4 Startup probe failed: Get "http://10.244.2.60:8080/actuator/health/liveness": dial tcp 10.244.2.60:8080: connect: connection refused
+     85.8초 EVENT 2026-12-23T01:29:38Z Unhealthy x3 Liveness probe failed: Get "http://10.244.2.60:8080/actuator/health/liveness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+     85.8초 EVENT 2026-12-23T01:29:38Z Killing x1 Container app failed liveness probe, will be restarted
+     85.8초 EVENT 2026-12-23T01:29:59Z Unhealthy x18 Readiness probe failed: Get "http://10.244.2.60:8080/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+     55.4초 포트 열림 ticket-api-f7fc7b56c-m4kfv
+같은 ID로 재시도: 202 145건 -> 저장 4453건(중복 0), db=95547 redis=95547

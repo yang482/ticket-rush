@@ -1,0 +1,27 @@
+요청 3000  202 3000  실패 0  (status/k6 오류: {})
+유실(202인데 저장 안 됨) 0  중복 저장 0  실패로 보였지만 저장됨 0  db=97000 redis=97000 reserved=3000
+응답한 Pod: {'ticket-api-6684767b8c-5gblj': 1946, 'ticket-api-6684767b8c-6zg9p': 351, 'ticket-api-6684767b8c-g2st6': 703}
+    -15.3초 ENDPOINTS ticket-api-6684767b8c-5gblj=true ticket-api-6684767b8c-6zg9p=true
+     -0.8초 POD ticket-api-6684767b8c-5gblj 준비=true 재시작=1
+     -0.8초 POD ticket-api-6684767b8c-6zg9p 준비=true 재시작=0
+      0.0초 FAULT_START pod-delete ticket-api-6684767b8c-6zg9p
+      0.2초 POD ticket-api-6684767b8c-6zg9p 준비=true 재시작=0
+      0.6초 ENDPOINTS ticket-api-6684767b8c-5gblj=true ticket-api-6684767b8c-6zg9p=false
+      0.6초 POD ticket-api-6684767b8c-6zg9p 준비=true 재시작=0
+      0.8초 POD ticket-api-6684767b8c-g2st6 준비= 재시작=
+      0.9초 POD ticket-api-6684767b8c-g2st6 준비= 재시작=
+      1.7초 POD ticket-api-6684767b8c-g2st6 준비=false 재시작=0
+      4.2초 POD ticket-api-6684767b8c-g2st6 준비=false 재시작=0
+      5.2초 POD ticket-api-6684767b8c-g2st6 준비=false 재시작=0
+      5.4초 ENDPOINTS ticket-api-6684767b8c-5gblj=true ticket-api-6684767b8c-6zg9p=false ticket-api-6684767b8c-g2st6=false
+      8.1초 POD ticket-api-6684767b8c-6zg9p 준비=false 재시작=0
+      8.2초 ENDPOINTS ticket-api-6684767b8c-5gblj=true ticket-api-6684767b8c-g2st6=false
+      8.8초 POD ticket-api-6684767b8c-6zg9p 준비=false 재시작=0
+      9.1초 POD ticket-api-6684767b8c-6zg9p 준비=false 재시작=0
+      9.2초 POD ticket-api-6684767b8c-6zg9p 준비=false 재시작=0
+     18.4초 POD ticket-api-6684767b8c-g2st6 준비=true 재시작=0
+     18.6초 ENDPOINTS ticket-api-6684767b8c-5gblj=true ticket-api-6684767b8c-g2st6=true
+     55.6초 EVENT 2026-12-23T01:23:13Z Killing x1 Stopping container app
+     55.6초 EVENT 2026-12-23T01:23:20Z Unhealthy x8 Readiness probe failed: Get "http://10.244.1.63:8080/actuator/health/readiness": dial tcp 10.244.1.63:8080: connect: connection refused
+     15.8초 포트 열림 ticket-api-6684767b8c-g2st6
+같은 ID로 재시도: 실패한 요청 없음 -> 저장 3000건(중복 0), db=97000 redis=97000
