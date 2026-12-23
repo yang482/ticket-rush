@@ -21,7 +21,7 @@
 
 ## 매니페스트(YAML)는 누가 읽고, 설정은 어떻게 앱까지 가나
 
-2026-12-22 · 관련: `infra/k8s/config.yaml`, `infra/k8s/api.yaml`, `infra/server/deploy.sh`
+2026-12-22 · 관련: `infra/k8s/config.env`, `infra/k8s/api.yaml`, `infra/server/deploy.sh`
 
 `kubectl`이 파일을 읽어 클러스터에 보내고, Pod를 띄우고 유지하는 것은 클러스터가 한다. Docker로 전달하는 것이 아니다.
 
@@ -34,7 +34,7 @@ YAML ─ kubectl apply ─▶ 클러스터(API 서버)가 받아 저장 ─▶ �
 
 설정값이 앱까지 가는 길:
 
-1. `config.yaml`(ConfigMap)은 값에 이름을 붙여 저장만 한다.
+1. `config.env`로 만든 ConfigMap은 값에 이름을 붙여 저장만 한다.
 2. `api.yaml`의 `envFrom`이 그 이름을 찾아, Pod를 띄울 때 환경 변수로 넣는다. Compose의 `environment:`와 역할이 같다.
 3. Spring이 `SPRING_DATA_REDIS_HOST`를 `spring.data.redis.host`로 읽는다. 환경 변수가 `application.yaml`보다 우선해 `localhost`를 덮어쓴다.
 
@@ -42,6 +42,7 @@ YAML ─ kubectl apply ─▶ 클러스터(API 서버)가 받아 저장 ─▶ �
 
 - **YAML의 `kind:`와 도구 kind는 다르다.** `kind: ConfigMap`은 무엇을 만드는지 적는 "종류"이고, 도구 kind는 Kubernetes IN Docker의 줄임말이다.
 - **ConfigMap만 고쳐 다시 보내도 떠 있는 Pod의 환경 변수는 바뀌지 않는다.** Pod를 다시 띄워야 새 값을 읽는다.
+- **ConfigMap은 이름을 바꿔야 버전이 남는다.** 같은 이름으로 고치면 이전 값이 사라져, 앱을 되돌려도 새로 뜨는 Pod는 잘못된 값을 읽는다. kustomize `configMapGenerator`는 내용에 따라 이름을 바꿔 준다 ([실험 26](../experiments/k8s/26-config-rollback.md)).
 
 ## Kubernetes 기본 용어: 클러스터, 노드, Pod, Service
 

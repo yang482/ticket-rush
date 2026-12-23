@@ -64,6 +64,28 @@ if [[ "$ACTION" == deploy-broken-* ]]; then
   say "PODS $(k get pods --no-headers | awk '{printf "%s %s %s 재시작 %s, ", $1, $2, $3, $4}')"
   k get deploy -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.spec.template.spec.containers[0].image}{" "}{.spec.template.spec.containers[0].args}{"\n"}{end}' | while read -r l; do say "IMAGE $l"; done
 fi
+if [[ "$ACTION" == bad-config ]]; then
+  # 공용 설정을 잘못 고쳐 deploy.sh로 배포한다. 스스로 되돌린 뒤, 새로 뜨는 Pod가 정상인지 본다
+  image=$(k get deploy ticket-api -o jsonpath='{.spec.template.spec.containers[0].image}')
+  copy=$(mktemp -d); cp -a . "$copy/repo"
+  sed -i -E 's/^( *RESERVATION_STRATEGY)(: |=)kafka$/\1\2wrong-name/' "$copy"/repo/infra/k8s/config.*
+  git -C "$copy/repo" -c user.name=test -c user.email=test@example.invalid commit -qam "bad config"
+  say DEPLOY_START
+  bash "$copy/repo/infra/server/deploy.sh" < /dev/null 2>&1 | while read -r line; do say "DEPLOY_LOG $line"; done
+  say "DEPLOY_EXIT ${PIPESTATUS[0]}"
+  used=$(k get deploy ticket-api -o jsonpath='{.spec.template.spec.containers[0].envFrom[0].configMapRef.name}')
+  say "CONFIG 되돌린 API가 읽는 설정 $used 의 예매 방식: $(k get configmap "$used" -o jsonpath='{.data.RESERVATION_STRATEGY}')"
+  # 서버 점검으로 Pod를 옮기듯, 기존 API Pod를 하나씩 지워 새로 뜨게 한다
+  for p in $(k get pods -l app=ticket-api --field-selector=status.phase=Running -o jsonpath='{range .items[?(@.status.containerStatuses[0].ready==true)]}{.metadata.name}{"\n"}{end}'); do
+    say "POD_DELETE $p"; k delete pod "$p" --wait=false > /dev/null; sleep 40
+    say "PODS $(k get pods -l app=ticket-api --no-headers | awk '{printf "%s %s %s 재시작 %s, ", $1, $2, $3, $4}')"
+  done
+  # 원래 설정으로 되돌리고, 뜨지 못한 Pod를 바로 다시 띄운다
+  say RESTORE
+  kubectl kustomize infra/k8s | sed "s|image: ticket-rush:dev|image: ${image}|" | k apply -f - > /dev/null
+  k delete pod --wait=false $(k get pods -o jsonpath='{range .items[?(@.status.containerStatuses[0].ready==false)]}{.metadata.name}{"\n"}{end}') > /dev/null 2>&1 || true
+  k rollout status deployment/ticket-api --timeout=120s > /dev/null && k rollout status deployment/ticket-consumer --timeout=120s > /dev/null && say RESTORED
+fi
 while (( SECONDS < SECONDS_TOTAL )); do sleep 1; done
 
 # 접수된 예매가 모두 저장될 때까지 기다린다 (최대 30초)
