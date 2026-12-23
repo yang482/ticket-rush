@@ -4,8 +4,9 @@ metadata:
   name: ticket-api
 spec:
   replicas: 2
-  # 새 Pod가 60초 안에 준비되지 않으면 배포 실패로 표시한다. 기본값은 600초다 (실험 24)
-  progressDeadlineSeconds: 60
+  # 새 Pod가 120초 안에 준비되지 않으면 배포 실패로 표시한다. 기본값은 600초다 (실험 24)
+  # 이미지를 GHCR에서 내려받는 시간(약 26초)까지 더하면 정상 배포도 60초에 가까워 늘렸다 (실험 29)
+  progressDeadlineSeconds: 120
   selector:
     matchLabels:
       app: ticket-api

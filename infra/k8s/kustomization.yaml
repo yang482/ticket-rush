@@ -11,3 +11,8 @@ configMapGenerator:
   - name: ticket-rush-config
     envs:
       - config.env
+    options:
+      annotations:
+        # Argo CD가 이전 설정을 지우지 않게 한다. 되돌리거나 기존 Pod가 다시 뜰 때 필요하다 (실험 26, 29)
+        argocd.argoproj.io/sync-options: Prune=false
+        argocd.argoproj.io/compare-options: IgnoreExtraneous # 남은 이전 설정을 "Git과 다름"으로 보지 않는다
