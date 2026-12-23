@@ -5,7 +5,7 @@ dc() { docker compose -f compose.yaml -f infra/server/compose.yaml exec -T "$@" 
 db() { dc postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "$1"' sh "$1"; }
 k() { kubectl -n ticket-rush "$@"; }
 say() { echo "$EPOCHREALTIME $*"; }
-trap 'kill $(jobs -p) 2>/dev/null; [[ -z "${copy:-}" ]] || rm -rf "$copy"' EXIT
+trap 'kill $(jobs -p) 2>/dev/null; [[ -z "${blocked:-}" ]] || block -D 2> /dev/null; [[ -z "${copy:-}" ]] || rm -rf "$copy"' EXIT
 
 db "TRUNCATE TABLE reservation RESTART IDENTITY" > /dev/null
 db "UPDATE event SET total_quantity = $STOCK, remaining_quantity = $STOCK WHERE id = 1" > /dev/null
@@ -30,6 +30,10 @@ follow &
 k get endpointslices -l kubernetes.io/service-name=ticket-api -w -o jsonpath='{range .endpoints[*]}{.targetRef.name}={.conditions.ready}{" "}{end}{"\n"}' \
   | while read -r line; do say "ENDPOINTS $line"; done &
 sleep 2
+
+# 컨슈머가 어디까지 처리했다고 Kafka에 남겼는지
+offset() { dc kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --group reservation-saver --describe 2> /dev/null | awk '$2 == "reservations" { print $4 }'; }
+[[ "$ACTION" != consumer-* ]] || { offset_start=$(offset); since=$(date -u +%Y-%m-%dT%H:%M:%SZ); }
 
 say READY
 sleep 12
@@ -108,8 +112,48 @@ if [[ "$ACTION" == pod-delete || "$ACTION" == api-kill || "$ACTION" == api-hang 
       if docker exec "$node" kill -CONT "$pid" < /dev/null 2> /dev/null; then say "RESUME 멈췄던 프로세스가 다시 움직임"; else say "RESUME_SKIP 멈췄던 프로세스는 이미 없음"; fi ;;
   esac
 fi
+if [[ "$ACTION" == consumer-* ]]; then
+  # 컨슈머에 장애를 낸다. 다시 뜬 적이 있는 Pod는 쿠버네티스가 재시작을 늦추므로 고르지 않는다
+  read -r cpod node id < <(k get pods -l app=ticket-consumer -o jsonpath='{range .items[?(@.status.containerStatuses[0].restartCount==0)]}{.metadata.name} {.spec.nodeName} {.status.containerStatuses[0].containerID}{"\n"}{end}')
+  [[ -n "$cpod" ]] || { say "FAULT_ABORT 재시작한 적 없는 Pod가 없음"; exit 1; }
+  pid=$(docker exec "$node" crictl inspect --output go-template --template '{{.info.pid}}' "${id#containerd://}" < /dev/null)
+  [[ "$(docker exec "$node" cat "/proc/$pid/comm" < /dev/null)" == java ]] || { say "FAULT_ABORT java 프로세스가 아님"; exit 1; }
+  k get pods -l app=ticket-consumer -w -o jsonpath='{.metadata.name} 준비={.status.containerStatuses[0].ready} 재시작={.status.containerStatuses[0].restartCount}{"\n"}' \
+    | while read -r line; do say "POD $line"; done &
+  if [[ "$ACTION" == consumer-kill-uncommitted ]]; then
+    # DB에는 저장하고 Kafka에 처리 완료(오프셋)를 남기기 전에 죽는 경우를 확실히 만든다
+    # 공연 행을 두 번 이어서 잠가, 쌓인 메시지를 받은 컨슈머가 저장하다 기다리게 한다
+    say "PREPARE DB 행 잠금"
+    db "BEGIN; SELECT 1 FROM event WHERE id = 1 FOR UPDATE; SELECT pg_sleep(3); COMMIT" > /dev/null &
+    sleep 1
+    db "BEGIN; SELECT 1 FROM event WHERE id = 1 FOR UPDATE; SELECT pg_sleep(4); COMMIT" > /dev/null & lock=$!
+    sleep 4.5
+    # 이 컨슈머에서 Kafka로 가는 연결만 끊은 뒤 잠금이 풀리면, DB 저장은 끝나고 오프셋은 남기지 못한다
+    # Kafka를 멈추는 방법은 쓸 수 없다. 이미 보낸 오프셋이 버퍼에 남았다가 Kafka가 다시 움직이면 처리된다
+    cip=$(k get pod "$cpod" -o jsonpath='{.status.podIP}')
+    block() { docker exec "$node" iptables "$1" FORWARD -s "$cip" -p tcp --dport 9092 -j REJECT --reject-with tcp-reset < /dev/null; }
+    block -I; blocked=1; say "BLOCK 컨슈머와 Kafka의 연결 끊음"
+    wait "$lock"; sleep 0.5
+  else
+    sleep 1
+  fi
+  say "FAULT_START $ACTION $cpod"
+  case "$ACTION" in
+    consumer-delete) k delete pod "$cpod" --wait=false > /dev/null ;;
+    consumer-hang)
+      docker exec "$node" kill -STOP "$pid" < /dev/null; sleep 60
+      # API 멈춤과 같다. 60초 뒤에도 같은 프로세스가 남아 있으면 다시 움직이게 한다
+      if docker exec "$node" kill -CONT "$pid" < /dev/null 2> /dev/null; then say "RESUME 멈췄던 프로세스가 다시 움직임"; else say "RESUME_SKIP 멈췄던 프로세스는 이미 없음"; fi ;;
+    *) docker exec "$node" kill -KILL "$pid" < /dev/null ;;
+  esac
+  if [[ -n "${blocked:-}" ]]; then sleep 1; block -D; blocked=; say "UNBLOCK 연결 복구"; fi
+  if [[ "$ACTION" == consumer-kill* ]]; then
+    saved_at_kill=$(db "SELECT count(*) FROM reservation"); done_at_kill=$(( $(offset) - offset_start ))
+    say "AT_KILL DB에 저장 $saved_at_kill, Kafka에 처리 완료로 남김 $done_at_kill, 저장했지만 남기지 못함 $(( saved_at_kill - done_at_kill ))"
+  fi
+fi
 while (( SECONDS < SECONDS_TOTAL )); do sleep 1; done
-if [[ -n "${pod:-}" ]]; then
+if [[ -n "${pod:=${cpod:-}}" ]]; then
   k get events --field-selector "involvedObject.name=$pod" --sort-by=.lastTimestamp -o jsonpath='{range .items[*]}{.lastTimestamp} {.reason} x{.count} {.message}{"\n"}{end}' | grep -E 'Unhealthy|Killing|BackOff' | while read -r line; do say "EVENT $line"; done
 fi
 
@@ -120,5 +164,12 @@ for _ in $(seq 30); do
   sleep 1
 done
 say "STOCK db=$(db "SELECT remaining_quantity FROM event WHERE id = 1") redis=$(dc redis redis-cli GET stock:event:1 | tr -d '\r') reserved=$reserved"
-db "SELECT request_id FROM reservation" | sed 's/^/SAVED /'
+if [[ "$ACTION" == consumer-* ]]; then
+  # 파티션을 다시 받은 시각과, 이미 저장된 메시지를 다시 받아 건너뛴 수
+  for p in $(k get pods -l app=ticket-consumer -o name); do
+    k logs "$p" --since-time="$since" | grep -E '중복 메시지|partitions assigned: \[res|Started .* in |ERROR' | while read -r at rest; do echo "$(date -d "$at" +%s.%N) CONSUMER ${rest##* : }"; done
+  done
+  say "OFFSET 처리 완료 $(( $(offset) - offset_start ))"
+fi
+db "SELECT request_id, extract(epoch FROM created_at) FROM reservation" | tr '|' ' ' | sed 's/^/SAVED /'
 say END
