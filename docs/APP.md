@@ -5,10 +5,22 @@
 `RESERVATION_STRATEGY=kafka`일 때의 흐름이다.
 
 ```
-클라이언트 ─ POST /api/reservations ─▶ API ─▶ Redis: 재고 확인과 차감 (Lua)
-                                       │
-                                       ├─ 매진이면 409
-                                       └─ Kafka에 발행 후 202 ─▶ 컨슈머 ─▶ PostgreSQL에 저장
+클라이언트
+ │
+ │  POST /api/reservations
+ ▼
+API
+ │
+ │  Redis에서 재고 확인과 차감 (Lua)
+ │
+ ├─▶ 매진: 409 응답
+ └─▶ 재고 확보: Kafka에 발행한 뒤 202 응답
+      │
+      ▼
+     컨슈머
+      │
+      ▼
+     PostgreSQL에 저장
 ```
 
 API와 컨슈머는 같은 앱이다. 기본은 한 프로세스에서 함께 돌고, 설정으로 나눠 띄울 수 있다 ([decisions/010](decisions/010-consumer-failure.md)).

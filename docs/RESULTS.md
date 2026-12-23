@@ -1,8 +1,57 @@
-# 1차 결과: Redis와 Kafka
+# 결과
 
-실험 01~20의 결과를 모은 문서다. 실험별 상세 기록은 [experiments/redis-kafka](experiments/redis-kafka/)에 있다.
+- [1차: Redis와 Kafka](#1차-redis와-kafka) — 요청이 몰려도 빠르고 정확하게 팔 수 있나 (실험 01~20)
+- [2차: Kubernetes](#2차-kubernetes) — 배포하거나 Pod가 죽어도 예매가 안전한가 (실험 21~28)
 
-## 단계별 결과
+## 한눈에 보기
+
+### 예매 한 건이 흐르는 길
+
+```
+클라이언트
+ │
+ │  ① POST /api/reservations
+ ▼
+Service :30080
+ │
+ │  ② API 2개 중 하나로 전달
+ ▼
+API
+ ├─▶ ③ Redis: 재고 확인과 차감 (매진이면 여기서 끝)
+ ├─▶ ④ Kafka: 예매 메시지 발행
+ └─▶ ⑤ 클라이언트: 202 "접수됨" 응답
+
+Kafka
+ │
+ │  ⑥ 최대 500건씩 꺼냄
+ ▼
+컨슈머
+ ├─▶ ⑦ PostgreSQL: 예매 저장, 재고 반영
+ └─▶ ⑧ Kafka: 처리 완료(오프셋) 기록
+```
+
+응답(⑤)이 먼저 나가고 저장(⑥~⑧)은 따로 진행된다. 그래서 컨슈머가 죽어도 접수는 계속된다. 1차는 이 흐름을 빠르고 정확하게 만들었고, 2차는 배포나 장애 중에도 이어지게 했다. 실행되는 위치는 [K8S](K8S.md#구성)에 있다.
+
+### 무엇이 잘못되면 무엇이 막아 주나
+
+| 상황 | 막아 주는 것 | 담당 | 기록 |
+|---|---|---|---|
+| 재고보다 더 팔림 | Lua로 재고 확인과 차감을 한 번에 처리 | Redis | [09](experiments/redis-kafka/09-redis-lua.md) |
+| 같은 예매를 두 번 받음 | `requestId`와 `ON CONFLICT` | 앱, DB | [18](experiments/redis-kafka/18-consumer-kill.md), [28](experiments/k8s/28-consumer-recovery.md) |
+| ③과 ④ 사이에 API가 죽음 | 같은 `requestId`로 재시도하면 다시 발행 | 클라이언트, 앱 | [27](experiments/k8s/27-api-recovery.md), [decisions/011](decisions/011-retry-republish.md) |
+| 새 Pod가 아직 준비되지 않음 | readiness probe | Kubernetes | [22](experiments/k8s/22-readiness-probe.md) |
+| 내려가는 Pod로 요청이 감 | `preStop` 5초 | Kubernetes | [23](experiments/k8s/23-prestop.md) |
+| 뜨지 못하는 버전을 배포 | readiness probe, 자동 되돌리기 | Kubernetes, `deploy.sh` | [24](experiments/k8s/24-broken-rollout.md), [25](experiments/k8s/25-auto-rollback.md) |
+| 잘못된 설정을 배포 | 내용마다 이름이 다른 ConfigMap | kustomize | [26](experiments/k8s/26-config-rollback.md) |
+| 프로세스가 죽음 | 컨테이너 자동 재시작 | Kubernetes | [27](experiments/k8s/27-api-recovery.md), [28](experiments/k8s/28-consumer-recovery.md) |
+| 프로세스가 멈춤 | liveness probe | Kubernetes | [27](experiments/k8s/27-api-recovery.md), [28](experiments/k8s/28-consumer-recovery.md) |
+| Kafka가 죽은 컨슈머를 오래 기다림 | `session.timeout.ms` 10초 | Kafka | [28](experiments/k8s/28-consumer-recovery.md) |
+
+## 1차: Redis와 Kafka
+
+실험별 상세 기록은 [experiments/redis-kafka](experiments/redis-kafka/)에 있다.
+
+### 단계별 결과
 
 | 단계 | 처리량 | p95 | 초과 판매 | 기록 |
 |---|---|---|---|---|
@@ -18,7 +67,7 @@
 
 ※ 8000 rps에서 서버가 포화되지 않아, 처리량은 서버의 한계가 아니라 k6가 보낸 양이다. Redis Lua 방식의 이 장비에서의 한계는 약 14,000~16,000 req/s다 ([10](experiments/redis-kafka/10-redis-lua-limit.md)).
 
-### 재고 100000 조건 (DB 쓰기가 많을 때)
+#### 재고 100000 조건 (DB 쓰기가 많을 때)
 
 재고 1000에서는 DB에 저장할 예매가 1000건뿐이라 Kafka의 효과가 드러나지 않는다(11). 재고를 100000으로 늘려 비교했다. 나머지 조건은 위와 같다.
 
@@ -30,7 +79,7 @@
 
 저장 대기는 k6가 끝난 뒤 DB 저장이 모두 끝나기까지 걸린 시간이다. Kafka는 응답을 DB 저장에서 떼어 내 응답 시간을 줄였고, 그 대가로 저장이 늦게 끝났다(13). 저장 속도를 묶은 것은 같은 공연 행의 재고를 건마다 UPDATE하는 잠금이었다(15). 메시지를 500건씩 모아 재고를 한 번에 줄이자 컨슈머가 판매를 따라잡아 저장 대기가 사라졌다(17).
 
-### 컨슈머 저장 능력 (4단계)
+#### 컨슈머 저장 능력 (4단계)
 
 판매 중에는 컨슈머를 멈춰 쌓아 두고, 판매 뒤 10만 건을 처리하는 속도로 쟀다([decisions/009](decisions/009-kafka-tuning.md)). 한 건씩 저장(14·15)은 3회 중앙값, 배치(16)는 크기마다 1회다.
 
@@ -43,7 +92,7 @@
 
 컨슈머를 3배로 늘려도 같은 행 잠금 때문에 1.18배에 그쳤다. 잠금 횟수를 줄이는 배치가 훨씬 효과적이었다. 운영 배치 크기는 실패 시 영향과 잠금 시간을 고려해 500으로 정했다.
 
-### 컨슈머 장애 (5단계)
+#### 컨슈머 장애 (5단계)
 
 판매 중(부하 시작 5초 뒤) 컨슈머 프로세스를 멈추고 10초 뒤 다시 띄웠다. API와 컨슈머는 따로 띄운 프로세스다([decisions/010](decisions/010-consumer-failure.md)). 재고 100000, 배치 500, 3회 중앙값이다.
 
@@ -56,7 +105,7 @@
 
 저장 공백은 저장 사이의 가장 긴 간격이다. 컨슈머가 멈춰도 API는 에러 없이 계속 접수했고, 다시 뜬 컨슈머가 쌓인 메시지를 모두 저장했다. 강제 종료는 저장 후 오프셋 커밋 전에 죽으면 같은 메시지를 다시 받는데, `ON CONFLICT DO NOTHING`이 건너뛰어 중복 저장은 0이었다. 강제 종료 뒤의 약 45초 대기는 브로커가 죽은 컨슈머를 세션 시간 동안 기다린 것으로, 고정 멤버십(`group.instance.id`)으로 없앨 수 있었다. 고정 멤버십은 ID 관리 부담 등 단점이 더 커서 운영 설정으로 두지 않았다([LEARNED](learned/kafka.md)).
 
-## 측정 환경
+### 측정 환경
 
 모든 수치는 아래 한 대의 PC에서 서버, DB, k6를 함께 실행해 측정했다. 절대 수치보다 같은 조건에서의 전후 차이를 본다.
 
@@ -67,7 +116,7 @@
 | JDK | OpenJDK 25.0.5 |
 | Docker | Docker Desktop 29.10 (VM: CPU 10, 메모리 약 4GB) |
 
-## 실험에서 배운 것
+### 실험에서 배운 것
 
 실험마다 발견한 것을 한 줄씩 남긴다. 상세 기록은 `docs/experiments`에 둔다.
 
@@ -80,7 +129,7 @@
 - **컨슈머가 죽어도 API는 에러 없이 접수했고, 다시 뜬 컨슈머가 모두 저장했다.** 강제 종료는 같은 메시지를 다시 받게 만들었지만 `ON CONFLICT`가 막았다. 강제 종료 뒤 약 45초 대기는 고정 멤버십으로 없앨 수 있었다 ([18](experiments/redis-kafka/18-consumer-kill.md)~[20](experiments/redis-kafka/20-consumer-kill-static.md)).
 - **가설이 틀린 경우가 많았다.** 05·06(측정 흔들림), 08(개선 10% 안, 10.2%로 경계), 11(Kafka가 더 빠를 것), 14(쌓아 두고 처리하는 저장 속도), 18(강제 종료 회복 시간)이 예상과 달랐다. 틀린 이유를 따라가며 측정 규칙(중앙값, 10%), 병목(행 잠금), Kafka의 동작(세션 시간)을 알게 됐다. 목록은 [회고](RETROSPECTIVE.md)에 있다.
 
-## 프로젝트 질문에 대한 답
+### 프로젝트 질문에 대한 답
 
 [GOAL](GOAL.md)의 완료 기준에 있는 질문이다.
 
@@ -103,3 +152,57 @@
 - **컨슈머가 죽으면 그동안 저장이 멈춘다.** 강제 종료는 기본 설정에서 약 45초 ([18](experiments/redis-kafka/18-consumer-kill.md)).
 - **Redis와 DB 두 곳에 재고가 있다.** 발행 전 장애처럼 둘이 어긋나는 경우를 따로 다뤄야 한다 ([decisions/011](decisions/011-retry-republish.md)).
 - **운영할 구성요소가 늘었다.** 브로커, 토픽, 컨슈머 그룹, DLT. 이 프로젝트는 브로커 1대라 브로커 장애에 대비하지 못한다 ([decisions/010](decisions/010-consumer-failure.md)).
+
+## 2차: Kubernetes
+
+실험별 상세 기록은 [experiments/k8s](experiments/k8s/)에 있다. 별도 서버의 kind에 API 2개와 컨슈머 1개를 띄우고, 다른 장비에서 초당 50건을 보내면서 배포하거나 장애를 냈다([환경](K8S.md#환경)). 처리량과 응답 시간은 비교하지 않았다.
+
+**22~28의 모든 회차에서, 202로 접수한 예매의 유실과 중복 저장은 0이었다.** 아래 표는 그 밖의 차이인 실패한 요청과 회복 시간을 비교한다. 따로 적지 않은 것은 3회 실행한 결과다.
+
+### 배포할 때
+
+| 상황 | 바꾸기 전 | 바꾼 것 | 바꾼 뒤 | 기록 |
+|---|---|---|---|---|
+| 정상 버전 배포 | 약 3,000건 중 309~481건 실패 | readiness probe | 16~33건 실패 | [22](experiments/k8s/22-readiness-probe.md) |
+| 정상 버전 배포 (남은 실패) | 16~33건 실패 | `preStop` 5초 | **0건** | [23](experiments/k8s/23-prestop.md) |
+| 뜨지 못하는 버전 배포 | 예매가 27~37초 동안 멈춤 | readiness probe | **0건** | [24](experiments/k8s/24-broken-rollout.md) |
+| 배포 실패를 알아채고 되돌리기 | 약 10분 뒤 실패로 표시, 되돌리기는 사람이 함 | `progressDeadlineSeconds` 60초, `deploy.sh`의 자동 되돌리기 | 약 1분 만에 알아채고 22~39초에 되돌림, 실패 0건 (API, 컨슈머 각 1회) | [24](experiments/k8s/24-broken-rollout.md), [25](experiments/k8s/25-auto-rollback.md) |
+| 잘못된 설정 배포 후 되돌리기 | 설정은 돌아가지 않아, Pod가 새로 뜰 때 예매가 57.7초 멈춤 (1회) | 내용마다 이름이 다른 ConfigMap | **0건** (1회) | [26](experiments/k8s/26-config-rollback.md) |
+
+### 죽거나 멈췄을 때
+
+API는 2개 중 하나에, 컨슈머는 하나뿐인 Pod에 장애를 냈다. 회복 시간은 API는 다시 요청을 받기까지, 컨슈머는 저장이 다시 시작되기까지다.
+
+| 대상 | 장애 | 실패한 요청 | 바꾸기 전 회복 | 바꾼 것 | 바꾼 뒤 회복 | 기록 |
+|---|---|---|---|---|---|---|
+| API | Pod 삭제 (정상 종료) | 0건 | 16~19초 | - | - | [27](experiments/k8s/27-api-recovery.md) |
+| API | 강제 종료 | 42~53건 | 13~15초 | - | - | [27](experiments/k8s/27-api-recovery.md) |
+| API | 멈춤 | 127~159건 | 스스로 회복하지 않음 | liveness probe, 종료 대기 10초 | **38~40초** | [27](experiments/k8s/27-api-recovery.md) |
+| 컨슈머 | Pod 삭제 (정상 종료) | 0건 | 13~14초 | - | - | [28](experiments/k8s/28-consumer-recovery.md) |
+| 컨슈머 | 강제 종료 | 0건 | 45초 | `session.timeout.ms` 10초 | **11~12초** | [28](experiments/k8s/28-consumer-recovery.md) |
+| 컨슈머 | 멈춤 | 0건 | 스스로 회복하지 않음 | liveness probe | **34~35초** | [28](experiments/k8s/28-consumer-recovery.md) |
+
+API의 실패한 요청 수는 liveness probe를 넣어도 줄지 않았다. 실패는 Service에서 빠지기 전에 보낸 요청이고, 이 시간은 readiness probe가 정한다.
+
+### 실험에서 배운 것 (2차)
+
+- **Pod를 2개 띄우는 것만으로는 무중단 배포가 되지 않았다.** 뜰 때는 readiness probe가, 내려갈 때는 `preStop`이 필요했다. 둘을 함께 써서 실패가 0이 됐다 ([22](experiments/k8s/22-readiness-probe.md), [23](experiments/k8s/23-prestop.md)).
+- **readiness probe는 깨진 버전이 퍼지는 것도 막았다.** 없으면 앱이 죽는 버전도 배포 성공으로 표시됐고, 정상 Pod가 모두 내려갔다 ([24](experiments/k8s/24-broken-rollout.md)).
+- **Kubernetes는 실패한 배포를 스스로 되돌리지 않는다.** 실패로 표시할 뿐이라 되돌리기는 `deploy.sh`에 넣었다 ([25](experiments/k8s/25-auto-rollback.md)).
+- **"되돌렸다"는 표시만으로는 안전하지 않았다.** 설정이 잘못된 채 남아 있었고, 문제는 나중에 Pod가 새로 뜰 때 드러났다 ([26](experiments/k8s/26-config-rollback.md)).
+- **죽는 것보다 멈추는 것이 더 위험했다.** 죽은 프로세스는 바로 다시 떴지만, 멈춘 프로세스는 liveness probe가 없으면 그대로 남았다 ([27](experiments/k8s/27-api-recovery.md), [28](experiments/k8s/28-consumer-recovery.md)).
+- **앱이 빨리 떠도 저장은 바로 이어지지 않았다.** 컨슈머는 약 11초 만에 떴지만 Kafka가 죽은 컨슈머를 45초 기다렸다. Kubernetes와 Kafka의 설정을 함께 맞춰야 했다 ([28](experiments/k8s/28-consumer-recovery.md)).
+
+### 프로젝트 질문에 대한 답 (2차)
+
+**배포하거나 Pod가 죽어도 예매가 안전한가?**
+- **접수한 예매는 안전했다.** 202로 응답한 예매는 모두 한 번만 저장됐다. 1차에서 만든 비동기 저장(Kafka)과 멱등 저장(`requestId`)이 있어서다. 컨슈머가 죽어도 예매는 Kafka에 쌓였고, 다시 받은 메시지는 건너뛰었다 ([28](experiments/k8s/28-consumer-recovery.md)).
+- **배포 중에는 실패한 요청도 없었다** (초당 50건 기준) ([23](experiments/k8s/23-prestop.md)).
+- **API가 갑자기 죽거나 멈추면 약 2~7초 동안 일부 요청이 실패한다.** 재고만 줄고 저장되지 않은 예매도 2건 있었다. 같은 `requestId`로 재시도한 1,295건은 모두 저장됐다. 2건 중 1건은 재시도를 확인하지 못했다 ([27](experiments/k8s/27-api-recovery.md), [decisions/011](decisions/011-retry-republish.md)).
+
+**확인하지 못한 것은 무엇인가?**
+- 서버 장애와 DB, Redis, Kafka 장애. 노드 3개가 서버 한 대 안에 있고, DB, Redis, Kafka는 각각 하나다.
+- 정상으로 뜨지만 예매나 저장만 실패하는 경우. probe로는 알아채지 못하며, 오류율과 밀린 메시지 수 같은 지표가 필요하다.
+- 요청이 몰릴 때의 배포와 장애. 모두 초당 50건에서 확인했다.
+
+나머지 한계는 [K8S](K8S.md#알려진-한계)에 있다.
