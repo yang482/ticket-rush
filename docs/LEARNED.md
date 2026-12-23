@@ -4,6 +4,7 @@
 
 | 날짜 | 알게 된 것 | 주제 |
 |---|---|---|
+| 2026-12-23 | Argo CD와 쿠버네티스의 역할, `kustomization.yaml`이라는 약속 | [cicd](learned/cicd.md) |
 | 2026-12-23 | probe 세 가지의 역할과 값을 정하는 기준 | [kubernetes](learned/kubernetes.md) |
 | 2026-12-23 | 무중단을 위해 앱이 해야 하는 일 | [zero-downtime](learned/zero-downtime.md) |
 | 2026-12-23 | 두 버전이 섞이는 동안 데이터가 잘못되는 것을 피하는 방법 | [zero-downtime](learned/zero-downtime.md) |

@@ -48,7 +48,9 @@ API Pod 2개 (워커 1, 워커 2에 하나씩)
 | `infra/k8s/` | 클러스터 안에 앱을 띄운다 (Deployment, Service, ConfigMap) |
 | `infra/server/install.sh` | 서버에 Docker Engine, kind, kubectl을 설치한다 |
 | `infra/server/compose.yaml` | DB, Redis, Kafka를 클러스터와 같은 네트워크에 연결한다 |
-| `infra/server/deploy.sh` | 이미지 빌드부터 배포, 응답 확인까지 한다 |
+| `infra/live/` | 서버에 배포할 이미지 태그. Argo CD가 이 폴더를 본다 |
+| `infra/argocd/` | Argo CD 설치 스크립트와 배포 대상 설정 |
+| `infra/server/deploy.sh` | Argo CD 없이 직접 빌드해 배포한다. 이전 실험(22~28)이 쓴다 |
 | `.github/workflows/ci.yml` | 테스트하고 이미지를 만들어 GHCR에 올린다 |
 
 ## 배포
@@ -63,13 +65,34 @@ kind create cluster --config infra/kind/cluster.yaml --wait 120s
 docker compose -f compose.yaml -f infra/server/compose.yaml up -d --wait
 ```
 
-배포할 때마다:
+### Argo CD로 배포 (평소 방법)
+
+처음 한 번은 Argo CD를 설치하고, 이미지와 DB 계정(Secret)이 준비된 뒤 배포 대상을 등록한다. Secret은 Git에 두지 않으며, 아래의 `deploy.sh`를 한 번 실행하면 만들어진다.
+
+```bash
+bash infra/argocd/install.sh
+kubectl apply -f infra/argocd/application.yaml
+```
+
+그다음부터는 서버에 접속하지 않고 Git으로 배포한다.
+
+1. 코드 PR을 병합하면 CI가 이미지를 GHCR에 올린다.
+2. `infra/live/kustomization.yaml`의 `newTag`를 그 커밋 해시로 바꾸는 PR을 병합한다.
+3. Argo CD가 2~3분 안에 변경을 찾아 배포한다. 되돌릴 때도 `newTag`를 이전 값으로 바꾼다.
+
+클러스터를 직접 바꾸면 Argo CD가 Git의 상태로 되돌린다. 깨진 버전을 스스로 이전 버전으로 되돌리지는 않는다.
+
+`infra/k8s`의 설정은 태그와 상관없이 병합하면 바로 배포된다. 새 코드가 필요한 설정은 태그와 같은 PR에서 바꾼다.
+
+관리 화면은 외부에 열지 않는다. `kubectl -n argocd port-forward svc/argocd-server 8443:443`을 실행한 장비에서 `https://127.0.0.1:8443`으로 본다.
+
+### 직접 배포
 
 ```bash
 bash infra/server/deploy.sh
 ```
 
-현재 커밋을 빌드해 커밋 해시를 이미지 태그로 달고, 앱 Pod만 바꾼다. DB, Redis, Kafka는 재시작하지 않는다. 새 버전이 60초 안에 준비되지 않으면 API와 컨슈머를 모두 이전 버전으로 되돌리고 실패로 끝난다. 다른 장비에서 `http://<서버 주소>:30080`으로 접속하려면 서버의 방화벽에서 TCP 30080을 열어야 한다.
+Argo CD에 등록한 뒤에는 쓰지 않는다. Argo CD가 Git의 상태로 되돌린다. 현재 커밋을 빌드해 커밋 해시를 이미지 태그로 달고, 앱 Pod만 바꾼다. DB, Redis, Kafka는 재시작하지 않는다. 새 버전이 60초 안에 준비되지 않으면 API와 컨슈머를 모두 이전 버전으로 되돌리고 실패로 끝난다. 다른 장비에서 `http://<서버 주소>:30080`으로 접속하려면 서버의 방화벽에서 TCP 30080을 열어야 한다.
 
 ## 테스트와 이미지 빌드 자동화 (CI)
 
@@ -80,7 +103,7 @@ bash infra/server/deploy.sh
 | PR을 만들거나 푸시할 때 | 테스트 → 이미지가 빌드되는지 확인 |
 | `main`에 합쳐질 때 | 테스트 → 이미지 빌드 → GHCR에 `ghcr.io/yang482/ticket-rush:<커밋 해시 7자리>`로 업로드 |
 
-문서나 `load-test/`만 바뀌면 실행하지 않는다. 배포는 아직 이 이미지를 쓰지 않고, 서버에서 `deploy.sh`가 직접 빌드한다.
+문서, `load-test/`, `infra/`만 바뀌면 실행하지 않는다.
 
 ## 알려진 한계
 
