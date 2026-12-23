@@ -49,6 +49,7 @@ API Pod 2개 (워커 1, 워커 2에 하나씩)
 | `infra/server/install.sh` | 서버에 Docker Engine, kind, kubectl을 설치한다 |
 | `infra/server/compose.yaml` | DB, Redis, Kafka를 클러스터와 같은 네트워크에 연결한다 |
 | `infra/server/deploy.sh` | 이미지 빌드부터 배포, 응답 확인까지 한다 |
+| `.github/workflows/ci.yml` | 테스트하고 이미지를 만들어 GHCR에 올린다 |
 
 ## 배포
 
@@ -69,6 +70,17 @@ bash infra/server/deploy.sh
 ```
 
 현재 커밋을 빌드해 커밋 해시를 이미지 태그로 달고, 앱 Pod만 바꾼다. DB, Redis, Kafka는 재시작하지 않는다. 새 버전이 60초 안에 준비되지 않으면 API와 컨슈머를 모두 이전 버전으로 되돌리고 실패로 끝난다. 다른 장비에서 `http://<서버 주소>:30080`으로 접속하려면 서버의 방화벽에서 TCP 30080을 열어야 한다.
+
+## 테스트와 이미지 빌드 자동화 (CI)
+
+`.github/workflows/ci.yml`이 GitHub가 제공하는 러너에서 실행한다. 서버에는 접속하지 않는다.
+
+| 언제 | 하는 일 |
+|---|---|
+| PR을 만들거나 푸시할 때 | 테스트 → 이미지가 빌드되는지 확인 |
+| `main`에 합쳐질 때 | 테스트 → 이미지 빌드 → GHCR에 `ghcr.io/yang482/ticket-rush:<커밋 해시 7자리>`로 업로드 |
+
+문서나 `load-test/`만 바뀌면 실행하지 않는다. 배포는 아직 이 이미지를 쓰지 않고, 서버에서 `deploy.sh`가 직접 빌드한다.
 
 ## 알려진 한계
 
