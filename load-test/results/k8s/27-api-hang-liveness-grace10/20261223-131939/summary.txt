@@ -1,0 +1,23 @@
+요청 4448  202 4298  실패 150  (status/k6 오류: {'0/1050': 150})
+실패한 요청을 보낸 때: 시작 뒤 -0.1초 ~ 6.6초
+유실(202인데 저장 안 됨) 0  중복 저장 0  실패로 보였지만 저장됨 0  db=95702 redis=95702 reserved=4298
+응답한 Pod: {'ticket-api-5c9bf9598f-2924d': 1247, 'ticket-api-5c9bf9598f-jm8qc': 3051}
+    -15.3초 ENDPOINTS ticket-api-5c9bf9598f-jm8qc=true ticket-api-5c9bf9598f-2924d=true
+     -0.8초 POD ticket-api-5c9bf9598f-2924d 준비=true 재시작=0
+     -0.8초 POD ticket-api-5c9bf9598f-jm8qc 준비=true 재시작=0
+      0.0초 FAULT_START api-hang ticket-api-5c9bf9598f-2924d
+      6.6초 POD ticket-api-5c9bf9598f-2924d 준비=false 재시작=0
+      6.9초 ENDPOINTS ticket-api-5c9bf9598f-jm8qc=true ticket-api-5c9bf9598f-2924d=false
+     29.3초 POD ticket-api-5c9bf9598f-2924d 준비=false 재시작=1
+     29.6초 POD ticket-api-5c9bf9598f-2924d 준비=false 재시작=1
+     39.6초 POD ticket-api-5c9bf9598f-2924d 준비=false 재시작=1
+     39.9초 POD ticket-api-5c9bf9598f-2924d 준비=true 재시작=1
+     40.0초 ENDPOINTS ticket-api-5c9bf9598f-jm8qc=true ticket-api-5c9bf9598f-2924d=true
+     59.7초 RESUME_SKIP 멈췄던 프로세스는 이미 없음
+     86.0초 EVENT 2026-12-23T04:20:12Z Unhealthy x3 Liveness probe failed: Get "http://10.244.1.68:8080/actuator/health/liveness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+     86.0초 EVENT 2026-12-23T04:20:12Z Killing x1 Container app failed liveness probe, will be restarted
+     86.0초 EVENT 2026-12-23T04:20:23Z Unhealthy x14 Readiness probe failed: Get "http://10.244.1.68:8080/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+     86.0초 EVENT 2026-12-23T04:20:25Z Unhealthy x2 Readiness probe failed: Get "http://10.244.1.68:8080/actuator/health/readiness": dial tcp 10.244.1.68:8080: connect: connection refused
+     86.0초 EVENT 2026-12-23T04:20:31Z Unhealthy x6 Startup probe failed: Get "http://10.244.1.68:8080/actuator/health/liveness": dial tcp 10.244.1.68:8080: connect: connection refused
+     38.7초 포트 열림 ticket-api-5c9bf9598f-2924d
+같은 ID로 재시도: 202 150건 -> 저장 4448건(중복 0), db=95552 redis=95552

@@ -1,0 +1,16 @@
+요청 4468  202 4338  실패 130  (status/k6 오류: {'0/1050': 130})
+실패한 요청을 보낸 때: 시작 뒤 -0.0초 ~ 5.5초
+유실(202인데 저장 안 됨) 0  중복 저장 0  실패로 보였지만 저장됨 99  db=95563 redis=95563 reserved=4437
+응답한 Pod: {'ticket-api-6684767b8c-82psm': 3611, 'ticket-api-6684767b8c-5gblj': 727}
+    -15.3초 ENDPOINTS ticket-api-6684767b8c-5gblj=true ticket-api-6684767b8c-82psm=true
+     -0.7초 POD ticket-api-6684767b8c-5gblj 준비=true 재시작=0
+     -0.7초 POD ticket-api-6684767b8c-82psm 준비=true 재시작=0
+      0.0초 FAULT_START api-hang ticket-api-6684767b8c-5gblj
+      5.6초 POD ticket-api-6684767b8c-5gblj 준비=false 재시작=0
+      5.6초 ENDPOINTS ticket-api-6684767b8c-5gblj=false ticket-api-6684767b8c-82psm=true
+     59.8초 RESUME 멈췄던 프로세스가 다시 움직임
+     61.5초 POD ticket-api-6684767b8c-5gblj 준비=true 재시작=0
+     61.8초 ENDPOINTS ticket-api-6684767b8c-5gblj=true ticket-api-6684767b8c-82psm=true
+     86.1초 EVENT 2026-12-23T01:14:55Z Unhealthy x5 Readiness probe failed: Get "http://10.244.2.58:8080/actuator/health/readiness": dial tcp 10.244.2.58:8080: connect: connection refused
+     86.1초 EVENT 2026-12-23T01:16:13Z Unhealthy x20 Readiness probe failed: Get "http://10.244.2.58:8080/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+같은 ID로 재시도: 202 130건 -> 저장 4468건(중복 0), db=95532 redis=95532

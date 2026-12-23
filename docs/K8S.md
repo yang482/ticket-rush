@@ -59,8 +59,8 @@ bash infra/server/deploy.sh
 
 ## 알려진 한계
 
-- 배포 중 요청 실패가 0인 것은 초당 50건에서 확인한 결과다 ([23](experiments/k8s/23-prestop.md)). Pod가 갑자기 죽는 경우는 아직 확인하지 않았다.
+- 배포 중 요청 실패가 0인 것은 초당 50건에서 확인한 결과다 ([23](experiments/k8s/23-prestop.md)). API 하나가 갑자기 죽으면 약 2초, 멈추면 약 7초 동안 그 Pod로 간 요청이 실패한다. 같은 `requestId`로 재시도하면 저장된다 ([27](experiments/k8s/27-api-recovery.md)).
 - `deploy.sh`는 배포가 실패하면 이전 버전과 그때의 설정으로 되돌리지만, DB 계정(Secret)과 저장된 데이터는 되돌리지 않는다 ([25](experiments/k8s/25-auto-rollback.md), [26](experiments/k8s/26-config-rollback.md)). 정상으로 뜨지만 예매만 실패하는 버전은 알아채지 못한다.
-- liveness probe가 없다. 앱이 죽지 않고 멈추면 Service에서는 빠지지만 다시 뜨지는 않는다.
+- 멈춘 API가 다시 떠서 요청을 받기까지 약 40초 걸린다. 컨슈머에는 liveness probe가 없어, 멈추면 다시 뜨지 않는다.
 - 노드 3개가 모두 서버 한 대 안의 컨테이너다. Pod 장애만 확인하며, 서버 장애에 견딘다고 말할 수 없다.
 - DB, Redis, Kafka는 각각 하나다.
