@@ -43,7 +43,7 @@ Redis와 Kafka를 직접 다뤄보며, 각각 어떤 문제를 해결하고 어�
 
 **나중에**
 
-- CI: GitHub Actions로 테스트, 이미지 빌드, 레지스트리(GHCR) 업로드
+- [x] CI: GitHub Actions로 테스트, 이미지 빌드, 레지스트리(GHCR) 업로드
 - CD: Argo CD로 Git의 변경을 감지해 배포하고, 깨진 버전의 감지와 복구 시간을 수동 배포와 비교
 - 지표 수집과 대시보드
 

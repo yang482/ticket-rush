@@ -7,6 +7,7 @@ on:
     paths-ignore: &docs # 앱과 이미지가 바뀌지 않는 변경에는 실행하지 않는다
       - '**.md'
       - 'load-test/**'
+      - 'infra/**'
   push:
     branches: [main]
     paths-ignore: *docs
