@@ -1,5 +1,47 @@
 # 새로 알게 된 것: Kubernetes
 
+## probe 세 가지의 역할과 값을 정하는 기준
+
+2026-12-23 · 관련: `docs/experiments/k8s/27-api-recovery.md`, `infra/k8s/api.yaml`
+
+셋 다 노드의 kubelet이 정해진 간격으로 앱에 요청을 보내 확인한다. 묻는 것과 실패했을 때 하는 일이 다르다.
+
+| probe | 묻는 것 | 실패하면 | 확인하는 때 |
+|---|---|---|---|
+| startup | 다 떴나? | 컨테이너를 다시 띄운다 | 뜰 때만. 성공할 때까지 나머지 둘은 쉰다 |
+| readiness | 지금 요청을 받아도 되나? | Service에서 뺀다. 성공하면 다시 넣는다 | 계속 |
+| liveness | 다시 띄워야 하나? | 컨테이너를 다시 띄운다 | 계속 |
+
+probe 종류는 이 셋이 전부다. 대신 확인하는 방법이 네 가지라, probe마다 하나를 골라 쓴다.
+
+| 방법 | 성공으로 보는 것 | 쓰기 좋은 곳 |
+|---|---|---|
+| `httpGet` | 응답 코드가 200~399 | 웹 앱. 이 프로젝트가 쓴다 |
+| `tcpSocket` | 포트가 열려 있음 | HTTP가 없는 서버. 멈춘 앱도 포트는 열려 있을 수 있어 놓치기 쉽다 |
+| `grpc` | gRPC 상태 확인 응답이 `SERVING` | gRPC 서버 |
+| `exec` | 컨테이너 안에서 실행한 명령이 0으로 끝남 | 위 방법을 쓸 수 없는 앱. 매번 프로세스를 띄워 부담이 있다 |
+
+값을 정할 때:
+
+| probe | 값을 줄이면 | 값을 늘리면 | 이 프로젝트 |
+|---|---|---|---|
+| readiness | 멈춘 Pod로 가는 요청이 준다. 잠깐 느려도 빠진다 | 실패하는 요청이 는다 | 2초 간격, 3번 실패(기본값) |
+| liveness | 빨리 다시 띄운다. 바쁜 앱까지 죽일 수 있다 | Pod가 줄어든 채로 오래 버틴다 | 5초 간격, 3번 실패 |
+| startup | 느리게 뜨는 앱을 죽일 수 있다 | 뜨다가 멈춘 앱을 늦게 알아챈다 | 최대 60초 |
+
+- **readiness는 민감하게, liveness는 둔하게 잡는다.** Service에서 빠지는 것은 금방 되돌아오지만, 다시 띄우면 처리하던 요청을 잃는다.
+- **liveness에서 DB나 Redis 상태를 보지 않는다.** DB가 멈추면 멀쩡한 API까지 모두 다시 뜨고, 그래도 해결되지 않는다.
+
+probe가 막지 못하는 것:
+
+- **알아채기 전에 이미 보낸 요청.** 실험 27에서 약 2~7초 동안 실패했다. 같은 `requestId`로 재시도해 해결한다.
+- **응답은 하지만 예매만 실패하는 경우.** 오류율 같은 지표를 따로 봐야 한다.
+- **데이터가 어긋나는 것.** 재고 확보와 저장 사이에 죽는 경우는 앱이 다뤄야 한다.
+
+프로세스가 죽는 것은 probe가 없어도 쿠버네티스가 알아채고 다시 띄운다.
+
+공식 문서: [개념과 전체 설정값](https://kubernetes.io/docs/concepts/workloads/pods/probes/), [설정 예제](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/) ([한국어](https://kubernetes.io/ko/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/))
+
 ## 어느 클러스터에 들어가고, 안에서는 무엇으로 구분하나
 
 2026-12-22 · 관련: `infra/k8s/kustomization.yaml`, `infra/k8s/api.yaml`, `infra/server/deploy.sh`
