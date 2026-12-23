@@ -8,12 +8,13 @@
 #   deploy-broken-api, deploy-broken-consumer 는 deploy.sh로 깨진 버전을 배포해 스스로 되돌리는지 본다
 #   bad-config 는 공용 설정을 잘못 고쳐 배포하고, 되돌린 뒤 새로 뜨는 Pod가 정상인지 본다
 #   pod-delete, api-kill, api-hang 은 API Pod 하나를 삭제하거나, 프로세스를 강제 종료하거나, 60초 동안 멈춘다
+#   consumer-delete, consumer-kill, consumer-hang 은 컨슈머를 삭제하거나, 강제 종료하거나, 60초 동안 멈춘다. consumer-kill-uncommitted 는 DB 저장 뒤 오프셋을 남기기 전에 죽인다
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 label=$1; : "${BASE_URL:?}" "${REMOTE:?}"
 ACTION=${ACTION:-restart}
 # 되돌린 뒤 회복까지 보려면 더 오래 보내야 한다
-case "$ACTION" in broken) seconds=90 ;; deploy-broken-*) seconds=190 ;; bad-config) seconds=260 ;; api-hang) seconds=90 ;; *) seconds=60 ;; esac
+case "$ACTION" in broken) seconds=90 ;; deploy-broken-*) seconds=190 ;; bad-config) seconds=260 ;; api-hang|consumer-kill*|consumer-hang) seconds=90 ;; *) seconds=60 ;; esac
 out="load-test/results/k8s/${label}/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$out"
 
 { echo "SERVER_REPO=${SERVER_REPO:-} ACTION=$ACTION SECONDS_TOTAL=$((seconds + 12)) STOCK=100000"; cat load-test/k8s/server.sh; } | "$REMOTE" > "$out/server.log" &
@@ -30,7 +31,7 @@ python3 load-test/k8s/summarize.py "$out" | tee "$out/summary.txt"
 rm "$out/k6.json"   # 요청별 기록은 requests.csv에 남는다
 
 # API 장애 실험은 실패한 요청을 같은 requestId로 다시 보내, 모두 저장되고 재고가 맞는지 본다 (decisions/011)
-case "$ACTION" in pod-delete|api-*)
+case "$ACTION" in pod-delete|api-*|consumer-*)
   codes=$(awk -F, 'NR > 1 && $5 != 202 { print $1 }' "$out/requests.csv" | while read -r id; do
     curl -s -o /dev/null -m 10 -w '%{http_code}\n' -H 'Content-Type: application/json' -d "{\"requestId\":\"$id\",\"eventId\":1,\"userId\":1}" "$BASE_URL/api/reservations" || true
   done | sort | uniq -c | awk '{ printf "%s %s건 ", $2, $1 }')

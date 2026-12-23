@@ -23,12 +23,32 @@ spec:
                 name: ticket-rush-config
             - secretRef:
                 name: ticket-rush-db
+          env:
+            # 강제 종료된 컨슈머를 Kafka가 기다리는 시간. 기본 45초 동안은 새 컨슈머가 일감을 받지 못한다 (실험 28)
+            - name: SPRING_KAFKA_CONSUMER_PROPERTIES_SESSION_TIMEOUT_MS
+              value: "10000"
           # 요청은 받지 않지만, 깨진 버전이 기존 컨슈머를 밀어내지 않게 한다 (실험 25)
           readinessProbe:
             httpGet:
               path: /actuator/health/readiness
               port: 8080
             periodSeconds: 2
+          # 앱이 뜰 때까지 최대 60초를 기다린다. 값은 api.yaml과 같다
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            periodSeconds: 2
+            failureThreshold: 30
+          # 하나뿐인 컨슈머가 멈추면 저장도 멈추므로 다시 띄운다 (실험 28)
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+            terminationGracePeriodSeconds: 10
           resources:
             requests:
               cpu: 250m

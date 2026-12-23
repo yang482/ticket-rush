@@ -1,0 +1,25 @@
+요청 4501  202 4501  실패 0  (status/k6 오류: {})
+유실(202인데 저장 안 됨) 0  중복 저장 0  실패로 보였지만 저장됨 0  db=95499 redis=95499 reserved=4501
+응답한 Pod: {'기록 없음': 4501}
+저장 공백 33.4초 (0.1초 ~ 33.5초)  응답부터 저장까지 최대 33.8초  1초 넘게 늦은 예매 1656건, 밀린 것을 다 저장한 때 33.8초
+    -17.5초 ENDPOINTS ticket-api-598b66f954-xtvsg=true ticket-api-598b66f954-vktn4=true
+     -0.9초 POD ticket-consumer-844979ffb4-6vjnh 준비=true 재시작=0
+      0.0초 FAULT_START consumer-hang ticket-consumer-844979ffb4-6vjnh
+      5.9초 POD ticket-consumer-844979ffb4-6vjnh 준비=false 재시작=0
+     25.2초 POD ticket-consumer-844979ffb4-6vjnh 준비=false 재시작=1
+     26.6초 POD ticket-consumer-844979ffb4-6vjnh 준비=false 재시작=1
+     33.3초 CONSUMER Started TicketRushApplication in 7.896 seconds (process running for 8.406)
+     33.3초 CONSUMER reservation-saver: partitions assigned: [reservations-0]
+     33.5초 CONSUMER 중복 메시지 건너뜀: 2건 (배치 500건)
+     34.8초 POD ticket-consumer-844979ffb4-6vjnh 준비=false 재시작=1
+     35.0초 POD ticket-consumer-844979ffb4-6vjnh 준비=true 재시작=1
+     60.2초 RESUME_SKIP 멈췄던 프로세스는 이미 없음
+     83.5초 EVENT 2026-12-23T06:35:26Z Unhealthy x3 Liveness probe failed: Get "http://10.244.1.82:8080/actuator/health/liveness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+     83.5초 EVENT 2026-12-23T06:35:26Z Killing x1 Container app failed liveness probe, will be restarted
+     83.5초 EVENT 2026-12-23T06:35:35Z Unhealthy x12 Readiness probe failed: Get "http://10.244.1.82:8080/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+     83.5초 EVENT 2026-12-23T06:35:36Z Unhealthy x1 Readiness probe failed: Get "http://10.244.1.82:8080/actuator/health/readiness": read tcp 10.244.1.1:58566->10.244.1.82:8080: read: connection reset by peer
+     83.5초 EVENT 2026-12-23T06:35:38Z Unhealthy x1 Liveness probe failed: Get "http://10.244.1.82:8080/actuator/health/liveness": dial tcp 10.244.1.82:8080: connect: connection refused
+     83.5초 EVENT 2026-12-23T06:35:39Z Unhealthy x2 Readiness probe failed: Get "http://10.244.1.82:8080/actuator/health/readiness": dial tcp 10.244.1.82:8080: connect: connection refused
+     83.5초 EVENT 2026-12-23T06:35:43Z Unhealthy x6 Startup probe failed: Get "http://10.244.1.82:8080/actuator/health/liveness": dial tcp 10.244.1.82:8080: connect: connection refused
+     86.6초 OFFSET 처리 완료 4501
+같은 ID로 재시도: 실패한 요청 없음 -> 저장 4501건(중복 0), db=95499 redis=95499

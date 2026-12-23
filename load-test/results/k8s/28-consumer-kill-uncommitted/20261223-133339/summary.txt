@@ -1,0 +1,19 @@
+요청 4500  202 4500  실패 0  (status/k6 오류: {})
+유실(202인데 저장 안 됨) 0  중복 저장 0  실패로 보였지만 저장됨 0  db=95500 redis=95500 reserved=4500
+응답한 Pod: {'기록 없음': 4500}
+저장 공백 46.5초 (-4.5초 ~ 41.9초)  응답부터 저장까지 최대 49.8초  1초 넘게 늦은 예매 2456건, 밀린 것을 다 저장한 때 42.1초
+    -24.2초 ENDPOINTS ticket-api-598b66f954-xtvsg=true ticket-api-598b66f954-vktn4=true
+     -7.9초 PREPARE DB 행 잠금
+     -7.7초 POD ticket-consumer-76ff874f8d-8nw4p 준비=true 재시작=0
+     -2.1초 BLOCK 컨슈머와 Kafka의 연결 끊음
+      0.0초 FAULT_START consumer-kill-uncommitted ticket-consumer-76ff874f8d-8nw4p
+      1.2초 UNBLOCK 연결 복구
+      1.5초 POD ticket-consumer-76ff874f8d-8nw4p 준비=false 재시작=0
+      2.5초 POD ticket-consumer-76ff874f8d-8nw4p 준비=false 재시작=1
+      4.6초 AT_KILL DB에 저장 613, Kafka에 처리 완료로 남김 610, 저장했지만 남기지 못함 3
+     11.5초 CONSUMER Started TicketRushApplication in 8.591 seconds (process running for 9.398)
+     12.6초 POD ticket-consumer-76ff874f8d-8nw4p 준비=true 재시작=1
+     41.8초 CONSUMER reservation-saver: partitions assigned: [reservations-0]
+     41.9초 CONSUMER 중복 메시지 건너뜀: 3건 (배치 500건)
+     80.1초 OFFSET 처리 완료 4500
+같은 ID로 재시도: 실패한 요청 없음 -> 저장 4500건(중복 0), db=95500 redis=95500

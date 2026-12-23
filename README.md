@@ -40,6 +40,7 @@
 | [25. 배포 실패를 알아채고 자동으로 되돌리기](docs/experiments/k8s/25-auto-rollback.md) | 약 1분 만에 알아채고 API와 컨슈머를 모두 되돌렸다. 그동안 실패한 예매는 0건 |
 | [26. 잘못된 설정까지 되돌리기](docs/experiments/k8s/26-config-rollback.md) | 설정이 함께 돌아가지 않으면 나중에 Pod가 새로 뜰 때 예매가 멈췄다(약 1분). 고친 뒤 0건 |
 | [27. API가 죽거나 멈췄을 때의 복구](docs/experiments/k8s/27-api-recovery.md) | 죽으면 약 15초, 멈추면 liveness probe로 약 40초 만에 회복했다. 실패한 예매는 같은 ID로 재시도하면 모두 저장됐다 |
+| [28. 컨슈머가 종료됐을 때의 복구](docs/experiments/k8s/28-consumer-recovery.md) | 예매 접수 실패, 유실, 중복 저장 모두 0. 강제 종료 뒤 저장 중단은 45초에서 약 12초로 줄였고, 멈춘 컨슈머도 약 35초에 회복한다 |
 
 ## 측정 환경
 
