@@ -7,4 +7,4 @@ resources:
 images:
   - name: ticket-rush
     newName: ghcr.io/yang482/ticket-rush
-    newTag: ec99331
+    newTag: eb2c069
