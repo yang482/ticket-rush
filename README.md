@@ -6,12 +6,12 @@
 - **배포:** 별도 서버의 Kubernetes(kind)에 API 2개와 컨슈머 1개를 나눠 띄우고, 배포나 장애 중에도 예매가 안전한지 확인한다. [자세히](docs/K8S.md)
 
 **앱** Java 25 · Spring Boot 4.2 · JPA · PostgreSQL 18 · Redis 8 · Kafka 4.4<br>
-**배포** Docker · Kubernetes 1.37 (kind)
+**배포** Docker · Kubernetes 1.37 (kind) · GitHub Actions · Argo CD 3.6
 
 | 목표 | 묻는 것 | 상태 |
 |---|---|---|
 | 1차: Redis와 Kafka | 요청이 몰려도 빠르고 정확하게 팔 수 있나 | 완료 (`v1.0.0`) |
-| 2차: Kubernetes | 배포하거나 Pod가 죽어도 예매가 안전한가 | 필수 항목 완료, 배포 자동화 진행 예정 |
+| 2차: Kubernetes | 배포하거나 Pod가 죽어도 예매가 안전한가 | 완료 (`v2.0.0`) |
 
 ## 단계별 결과
 
