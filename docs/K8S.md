@@ -51,7 +51,7 @@ API Pod 2개 (워커 1, 워커 2에 하나씩)
 | `infra/live/` | 서버에 배포할 이미지 태그. Argo CD가 이 폴더를 본다 |
 | `infra/argocd/` | Argo CD 설치 스크립트와 배포 대상 설정 |
 | `infra/server/deploy.sh` | Argo CD 없이 직접 빌드해 배포한다. 이전 실험(22~28)이 쓴다 |
-| `.github/workflows/ci.yml` | 테스트하고 이미지를 만들어 GHCR에 올린다 |
+| `.github/workflows/ci.yml` | 테스트하고 이미지를 만들어 GHCR에 올린 뒤 태그 PR을 만든다 |
 
 ## 배포
 
@@ -76,9 +76,9 @@ kubectl apply -f infra/argocd/application.yaml
 
 그다음부터는 서버에 접속하지 않고 Git으로 배포한다.
 
-1. 코드 PR을 병합하면 CI가 이미지를 GHCR에 올린다.
-2. `infra/live/kustomization.yaml`의 `newTag`를 그 커밋 해시로 바꾸는 PR을 병합한다.
-3. Argo CD가 약 3~4분 안에 변경을 찾아 배포한다. 관리 화면에서 새로고침(Refresh)을 누르면 바로 찾는다. 되돌릴 때도 `newTag`를 이전 값으로 바꾼다.
+1. 코드 PR을 병합하면 CI가 이미지를 GHCR에 올리고, `infra/live/kustomization.yaml`의 `newTag`를 그 커밋 해시로 바꾸는 태그 PR을 만든다.
+2. 태그 PR을 확인하고 병합한다. 병합하기 전에 새 이미지가 올라오면 같은 PR의 태그가 최신으로 바뀐다.
+3. Argo CD가 약 3~4분 안에 변경을 찾아 배포한다. 관리 화면에서 새로고침(Refresh)을 누르면 바로 찾는다. 되돌릴 때는 병합한 태그 PR을 Revert한다.
 
 클러스터를 직접 바꾸면 Argo CD가 Git의 상태로 되돌린다. 다만 Git에 없는 환경 변수를 추가한 것은 알아채지 못했다. 깨진 버전은 약 2분 뒤 실패로 표시할 뿐 스스로 되돌리지 않으며, 그동안 기존 Pod가 요청을 받는다 ([29](experiments/k8s/29-argocd-recovery.md)).
 
@@ -101,9 +101,11 @@ Argo CD에 등록한 뒤에는 쓰지 않는다. Argo CD가 Git의 상태로 되
 | 언제 | 하는 일 |
 |---|---|
 | PR을 만들거나 푸시할 때 | 테스트 → 이미지가 빌드되는지 확인 |
-| `main`에 합쳐질 때 | 테스트 → 이미지 빌드 → GHCR에 `ghcr.io/yang482/ticket-rush:<커밋 해시 7자리>`로 업로드 |
+| `main`에 합쳐질 때 | 테스트 → 이미지 빌드 → GHCR에 `ghcr.io/yang482/ticket-rush:<커밋 해시 7자리>`로 업로드 → 태그 PR 만들기 |
 
-문서, `load-test/`, `infra/`만 바뀌면 실행하지 않는다.
+문서, `load-test/`, `infra/`만 바뀌면 실행하지 않는다. 그래서 태그 PR을 병합해도 이미지를 다시 만들지 않는다.
+
+태그 PR을 만들려면 리포지토리 설정의 Actions > General에서 "Allow GitHub Actions to create and approve pull requests"를 켜야 한다.
 
 ## 알려진 한계
 
